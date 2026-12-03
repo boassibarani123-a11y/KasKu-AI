@@ -18,7 +18,7 @@
 
         <x-menu-list>
             <x-menu-item :href="route('budgets.index')" icon="savings" label="Anggaran bulanan" />
-            <x-menu-item href="#" icon="bar_chart" label="Laporan & export CSV" badge="Segera hadir" disabled />
+            <x-menu-item :href="route('reports.index')" icon="bar_chart" label="Laporan & export CSV" />
         </x-menu-list>
 
         <x-menu-list title="Workspace & kategori">
@@ -28,7 +28,7 @@
 
         <x-menu-list title="Sumber data">
             <x-menu-item :href="route('transactions.create')" icon="edit_note" label="Catat manual" />
-            <x-menu-item href="#" icon="upload_file" label="Impor CSV" badge="Segera hadir" disabled />
+            <x-menu-item :href="route('imports.create')" icon="upload_file" label="Impor CSV" />
             <x-menu-item href="#" icon="account_balance" label="Hubungkan bank" badge="Segera hadir" disabled />
         </x-menu-list>
 

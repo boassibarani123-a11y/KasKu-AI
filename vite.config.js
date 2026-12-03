@@ -35,7 +35,7 @@ export default defineConfig({
                 // Halaman offline ikut di-precache; revisi berubah tiap build.
                 additionalManifestEntries: [
                     { url: '/offline', revision: String(Date.now()) },
-                    { url: '/icons/icon-192.png', revision: '1' },
+                    { url: '/icons/icon-192.png', revision: '2' },
                 ],
             },
             devOptions: { enabled: false },

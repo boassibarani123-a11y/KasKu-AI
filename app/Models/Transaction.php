@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class Transaction extends Model
 {
@@ -32,6 +34,15 @@ class Transaction extends Model
             'amount' => 'integer',
             'transaction_date' => 'date',
         ];
+    }
+
+    /**
+     * Simpan selalu sebagai "Y-m-d" (bukan datetime) agar perbandingan rentang tanggal konsisten
+     * di MySQL maupun SQLite.
+     */
+    protected function transactionDate(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => $value === null || $value === '' ? null : Carbon::parse($value)->toDateString());
     }
 
     public function user(): BelongsTo

@@ -1,59 +1,146 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KasKu AI
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pencatat keuangan pribadi berbasis AI untuk anak kuliah dan pekerja muda di Indonesia.
+Multi-tenant (workspace), bisa dipasang sebagai PWA, trial 3 hari, lalu akses seumur hidup sekali bayar
+(harga diatur di `config/billing.php`, default Rp 29.000) lewat Midtrans.
 
-## About Laravel
+> Proyek ini juga tugas akhir mata kuliah Laravel. Checklist ketentuan kuliah: [docs/CHECKLIST-KULIAH.md](docs/CHECKLIST-KULIAH.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Auth**: daftar/login email (Breeze) + Google (Socialite), verifikasi email, trial 3 hari sekali per akun.
+- **Transaksi**: CRUD pemasukan/pengeluaran, pencarian, filter tipe/kategori/tanggal, pagination.
+- **Kategori & anggaran** bulanan per kategori dengan progres dan peringatan.
+- **AI** (Ollama/Claude, lewat queue, kuota harian): kategori otomatis bertingkat, scan struk (OCR), insight beranda, asisten chat. Aplikasi tetap jalan penuh tanpa AI. → [docs/AI.md](docs/AI.md)
+- **Impor CSV mutasi** dengan pemetaan kolom dan deteksi duplikat; "Hubungkan bank" segera hadir (tanpa menyimpan kredensial bank/e-wallet).
+- **Laporan bulanan** (arus kas 4 bulan, kategori terbesar, rasio menabung) + **export CSV**.
+- **API JSON** (Sanctum): `/api/transactions` CRUD + register/login/logout. → [docs/ENDPOINTS.md](docs/ENDPOINTS.md)
+- **Pembayaran** lifetime Midtrans Snap: webhook dengan verifikasi signature, cocokkan nominal, idempotent. → [docs/MIDTRANS.md](docs/MIDTRANS.md)
+- **PWA**: installable, cache aset, halaman offline, antrean input offline lalu sinkron. → [docs/PWA.md](docs/PWA.md)
+- **Landing page** dengan demo interaktif 100% di browser + halaman legal (DRAF, perlu ditinjau).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+ERD: [docs/ERD.md](docs/ERD.md) · Deploy: [docs/DEPLOY.md](docs/DEPLOY.md)
 
-## Learning Laravel
+## Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Laravel 12 · PHP 8.2+ · Breeze (Blade) · Tailwind CSS 3 · Alpine.js · MySQL/PostgreSQL (SQLite untuk test) ·
+Queue driver database · Sanctum · Socialite · vite-plugin-pwa · Midtrans Snap · Pest.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalasi lokal
 
-## Laravel Sponsors
+Prasyarat: PHP 8.2+ (ekstensi `pdo_mysql`, `mbstring`, `gd`, `fileinfo`), Composer, Node 20+, MySQL (mis. Laragon).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+composer install
+npm install
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+php artisan key:generate
+```
 
-### Premium Partners
+Atur database di `.env` (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), buat database `kasku_ai`, lalu:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+php artisan migrate --seed
+npm run build                 # atau `npm run dev` saat mengembangkan
+php artisan serve
+```
 
-## Contributing
+Buka http://localhost:8000.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Akun demo (dari seeder, password `password`)
 
-## Code of Conduct
+| Email | Kondisi |
+|---|---|
+| `demo@kasku.test` | Lifetime, 60 transaksi contoh |
+| `trial@kasku.test` | Trial aktif |
+| `expired@kasku.test` | Trial habis (diarahkan ke Upgrade) |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Menjalankan queue dan scheduler
 
-## Security Vulnerabilities
+Fitur AI dan pemeliharaan berjalan di belakang layar:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan queue:work --tries=1 --timeout=120
+php artisan schedule:work     # lokal; di server pakai cron (lihat docs/DEPLOY.md)
+```
 
-## License
+Tanpa worker, job AI menumpuk di tabel `jobs` (aplikasi tetap berfungsi tanpa hasil AI).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Konfigurasi
+
+Semua konfigurasi sensitif ada di `.env` (lihat `.env.example`).
+
+### Google OAuth
+
+1. Google Cloud Console → *APIs & Services* → *Credentials* → *Create credentials* → *OAuth client ID* (Web application).
+2. *Authorized redirect URI*: `http://localhost:8000/auth/google/callback` (produksi: `https://domainmu/auth/google/callback`).
+3. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` di `.env`.
+
+### Midtrans (sandbox)
+
+1. Daftar di https://dashboard.sandbox.midtrans.com → *Settings* → *Access Keys*.
+2. Isi `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=false`.
+3. *Settings* → *Payment* → *Notification URL*: `https://domainmu/payments/midtrans/notification`
+   (lokal: pakai tunnel seperti ngrok/Cloudflare Tunnel). Detail & cara uji: [docs/MIDTRANS.md](docs/MIDTRANS.md).
+
+Status lunas **hanya** diubah oleh webhook bersignature valid atau cek status server-ke-server, tidak pernah dari redirect browser.
+
+### AI (Ollama)
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+```dotenv
+AI_DRIVER=ollama              # ollama | claude | none
+OLLAMA_BASE_URL=http://127.0.0.1:11434/v1
+OLLAMA_MODEL=qwen2.5:3b
+AI_DAILY_QUOTA=20
+```
+
+Opsional Claude: `AI_DRIVER=claude`, `ANTHROPIC_API_KEY=...`. Matikan AI: `AI_DRIVER=none`.
+
+Scan struk butuh OCR terpisah: pasang [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) (bahasa `ind`), lalu
+`OCR_DRIVER=tesseract` (atau `OCR_DRIVER=http` + `OCR_HTTP_URL` untuk layanan OCR sendiri seperti PaddleOCR).
+
+### Lain-lain
+
+| Variabel | Fungsi |
+|---|---|
+| `BILLING_PRICE`, `BILLING_TRIAL_DAYS` | Harga lifetime & lama trial |
+| `SUPPORT_EMAIL` | Kontak di halaman legal |
+| `PWA_ENABLED` | Registrasi service worker |
+| `MAIL_*` | Email verifikasi & reset password (lokal `MAIL_MAILER=log` → `storage/logs/laravel.log`) |
+
+## Test
+
+```bash
+php artisan test
+```
+
+Test memakai SQLite in-memory, queue `sync`, AI & OCR dimatikan, dan `Http::fake()` (tanpa panggilan jaringan).
+Cakupan: auth & trial/lifetime, CRUD & API transaksi, isolasi antar-workspace, webhook Midtrans (signature
+valid/invalid, nominal, idempotensi), AI (skema JSON, retry, fallback, kuota, prompt injection), scan struk,
+impor CSV, laporan & export, PWA/sinkron offline, landing & legal.
+
+## Contoh file impor
+
+[docs/contoh-mutasi.csv](docs/contoh-mutasi.csv) bisa dipakai untuk mencoba fitur **Lainnya → Impor CSV**.
+
+## Struktur penting
+
+```
+app/Actions/SaveTransaction.php        simpan transaksi (web, API, scan) + kategorisasi
+app/Models/Concerns/BelongsToWorkspace global scope multi-tenant
+app/Http/Middleware/EnsureHasAccess    akses trial/lifetime
+app/Services/Ai/                       AiProvider + driver, kuota, kategorisasi, OCR
+app/Services/Import/                   TransactionSource, parser CSV, deteksi duplikat
+app/Services/Payments/                 Midtrans gateway + PaymentService (webhook)
+resources/js/{demo,offline,sw}.js      demo landing, antrean offline, service worker
+routes/console.php                     perintah terjadwal
+```
+
+## Lisensi
+
+Hak cipta pemilik proyek. Halaman Kebijakan Privasi, Syarat Layanan, dan Kebijakan Refund masih **draf** dan
+wajib ditinjau manusia/ahli hukum sebelum produksi.

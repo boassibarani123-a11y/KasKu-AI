@@ -5,11 +5,13 @@ use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OfflineSyncController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReceiptScanController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UpgradeController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -44,6 +46,15 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
     Route::post('/budgets', [BudgetController::class, 'store'])->name('budgets.store');
     Route::post('/budgets/copy', [BudgetController::class, 'copyPrevious'])->name('budgets.copy');
     Route::delete('/budgets/{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
+    // Impor CSV mutasi
+    Route::get('/imports/create', [ImportController::class, 'create'])->name('imports.create');
+    Route::post('/imports', [ImportController::class, 'store'])->middleware('throttle:20,1')->name('imports.store');
+    Route::get('/imports/{token}', [ImportController::class, 'show'])->name('imports.show');
+    Route::post('/imports/{token}', [ImportController::class, 'confirm'])->middleware('throttle:20,1')->name('imports.confirm');
+    Route::delete('/imports/{token}', [ImportController::class, 'destroy'])->name('imports.destroy');
+    // Laporan & export
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])->middleware('throttle:30,1')->name('reports.export');
     // AI: rate limit per menit + quota harian (ai_usage).
     Route::get('/assistant', [AssistantController::class, 'index'])->name('assistant');
     Route::post('/assistant', [AssistantController::class, 'ask'])->middleware('throttle:ai')->name('assistant.ask');

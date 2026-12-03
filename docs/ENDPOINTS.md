@@ -167,3 +167,15 @@ Detail arsitektur: [AI.md](AI.md).
 | POST | `/transactions/sync` | Sinkron transaksi yang dicatat offline (sesi login + CSRF, JSON). Wajib `client_ref` (UUID); idempotent: 201 baru, 200 jika sudah ada |
 
 Detail PWA: [PWA.md](PWA.md).
+
+## Endpoint web impor & laporan (sesi login, bukan bagian API kuliah)
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/imports/create` | Form unggah CSV mutasi |
+| POST | `/imports` | Unggah CSV (maks 2 MB, 1.000 baris) → redirect ke pratinjau |
+| GET | `/imports/{token}` | Pemetaan kolom + pratinjau (duplikat ditandai); query `date, description, amount \| debit+credit, type, positive_as` |
+| POST | `/imports/{token}` | Konfirmasi: `selected[]` (indeks baris), `wallet`, + pemetaan |
+| DELETE | `/imports/{token}` | Batalkan & hapus file sementara |
+| GET | `/reports?month=YYYY-MM` | Laporan bulanan |
+| GET | `/reports/export?month=YYYY-MM` atau `?from=&to=` | Unduh CSV (maks 1 tahun) |
