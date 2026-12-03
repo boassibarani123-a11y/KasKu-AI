@@ -27,11 +27,10 @@ class TransactionFactory extends Factory
                 : fake()->numberBetween(5, 300) * 1_000,
             'transaction_date' => fake()->dateTimeBetween('-60 days', 'now')->format('Y-m-d'),
             'wallet' => fake()->randomElement(config('kasku.wallets')),
-            'note' => fake()->randomElement([
-                'Makan siang warteg', 'Gojek ke kampus', 'Kopi susu', 'Pulsa & kuota',
-                'Belanja bulanan', 'Nonton bioskop', 'Fotokopi tugas', 'Bayar kos',
-                'Uang saku dari ortu', 'Honor freelance desain', 'Gaji part-time',
-            ]),
+            'note' => fn (array $attr) => fake()->randomElement($attr['type'] === 'income'
+                ? ['Uang saku dari ortu', 'Honor freelance desain', 'Gaji part-time', 'Hadiah ulang tahun']
+                : ['Makan siang warteg', 'Gojek ke kampus', 'Kopi susu', 'Pulsa & kuota', 'Belanja bulanan',
+                    'Nonton bioskop', 'Fotokopi tugas', 'Bayar kos', 'Token listrik', 'Indomaret']),
             'source' => 'manual',
         ];
     }

@@ -15,3 +15,20 @@ if (! function_exists('rupiah')) {
         return ($amount < 0 ? '-' : '').$text;
     }
 }
+
+if (! function_exists('rupiah_short')) {
+    /** Ringkas gaya Indonesia: 87000 => "Rp 87 rb", 2450000 => "Rp 2,45 jt", 1,2 M. */
+    function rupiah_short(int|float|null $amount): string
+    {
+        $n = abs((float) $amount);
+        [$div, $unit] = match (true) {
+            $n >= 1_000_000_000 => [1_000_000_000, 'M'],
+            $n >= 1_000_000 => [1_000_000, 'jt'],
+            $n >= 1_000 => [1_000, 'rb'],
+            default => [1, ''],
+        };
+        $value = rtrim(rtrim(number_format($n / $div, $div === 1 ? 0 : 2, ',', '.'), '0'), ',');
+
+        return trim(($amount < 0 ? '-' : '').'Rp '.$value.' '.$unit);
+    }
+}

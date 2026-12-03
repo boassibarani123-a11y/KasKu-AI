@@ -32,10 +32,8 @@ class BudgetController extends Controller
         $month = Carbon::createFromFormat('Y-m', $data['month'])->startOfMonth();
 
         // Upsert: satu anggaran per kategori per bulan.
-        $budget = Budget::firstOrNew([
-            'category_id' => $data['category_id'],
-            'month' => $month->toDateString(),
-        ]);
+        $budget = $this->findFor((int) $data['category_id'], $month)
+            ?? new Budget(['category_id' => $data['category_id'], 'month' => $month->toDateString()]);
         $budget->amount = $data['amount'];
         $budget->save();
 
@@ -51,10 +49,9 @@ class BudgetController extends Controller
         $previous = Budget::whereDate('month', $month->copy()->subMonthNoOverflow()->toDateString())->get();
 
         foreach ($previous as $old) {
-            Budget::firstOrCreate(
-                ['category_id' => $old->category_id, 'month' => $month->toDateString()],
-                ['amount' => $old->amount],
-            );
+            if (! $this->findFor($old->category_id, $month)) {
+                Budget::create(['category_id' => $old->category_id, 'month' => $month->toDateString(), 'amount' => $old->amount]);
+            }
         }
 
         return redirect()->route('budgets.index', ['month' => $month->format('Y-m')])
@@ -68,6 +65,11 @@ class BudgetController extends Controller
         $budget->delete();
 
         return redirect()->route('budgets.index', ['month' => $month])->with('success', 'Anggaran dihapus.');
+    }
+
+    private function findFor(int $categoryId, Carbon $month): ?Budget
+    {
+        return Budget::where('category_id', $categoryId)->whereDate('month', $month->toDateString())->first();
     }
 
     private function parseMonth(?string $value): Carbon

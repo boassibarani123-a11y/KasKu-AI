@@ -69,7 +69,7 @@
                         </svg>
                         <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
                             <span class="text-label-sm text-muted">Total</span>
-                            <span class="text-label-lg text-on-surface amount">{{ \Illuminate\Support\Number::abbreviate($data['month_expense'], precision: 1) }}</span>
+                            <span class="text-label-lg text-on-surface amount">{{ rupiah_short($data['month_expense']) }}</span>
                         </div>
                     </div>
                     <ul class="flex-1 flex flex-col gap-sm min-w-0">

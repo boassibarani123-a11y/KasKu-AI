@@ -1,0 +1,124 @@
+# Endpoint API KasKu AI
+
+Base URL lokal: `http://localhost:8000/api`. Semua request dan respons memakai JSON.
+Kirim header `Accept: application/json`. Endpoint terlindungi memakai token Sanctum:
+`Authorization: Bearer <token>`.
+
+> **Akun untuk pengujian (dari seeder):** `demo@kasku.test` / `password`, berlisensi seumur hidup.
+> Akun baru dari `/api/register` mendapat token, tetapi baru bisa mengakses `/api/transactions`
+> setelah emailnya diverifikasi (trial 3 hari dimulai saat verifikasi).
+
+## Ringkasan
+
+| Method | Endpoint | Auth | Keterangan |
+|---|---|---|---|
+| POST | `/api/register` | – | Daftar akun, mengembalikan token |
+| POST | `/api/login` | – | Masuk, mengembalikan token |
+| POST | `/api/logout` | Bearer | Mencabut token yang sedang dipakai |
+| GET | `/api/user` | Bearer | Profil + status akses (trial/lifetime) |
+| GET | `/api/transactions` | Bearer + akses | Daftar transaksi (search, filter, pagination) |
+| POST | `/api/transactions` | Bearer + akses | Membuat transaksi |
+| GET | `/api/transactions/{id}` | Bearer + akses | Detail transaksi |
+| PUT | `/api/transactions/{id}` | Bearer + akses | Memperbarui transaksi (boleh sebagian kolom) |
+| DELETE | `/api/transactions/{id}` | Bearer + akses | Menghapus transaksi |
+
+"Akses" = email terverifikasi **dan** (trial masih berlaku **atau** lisensi seumur hidup).
+
+## Kode status
+
+| Kode | Arti |
+|---|---|
+| 200 / 201 | Berhasil / data dibuat |
+| 401 | Token tidak ada atau tidak valid |
+| 402 | Trial habis, perlu upgrade (`upgrade_url` disertakan) |
+| 403 | Email belum terverifikasi |
+| 404 | Data tidak ditemukan, **termasuk data milik workspace lain** |
+| 422 | Validasi gagal (`errors` per kolom) |
+| 429 | Terlalu banyak request (login/daftar: 5/menit per email; API: 60/menit per user) |
+
+## Auth
+
+### POST /api/register
+```json
+{ "name": "Raka", "email": "raka@example.com", "password": "rahasia123",
+  "password_confirmation": "rahasia123", "device_name": "postman" }
+```
+Respons `201`:
+```json
+{ "message": "Pendaftaran berhasil. Verifikasi email dulu; ...",
+  "token": "1|xxxxxxxx", "token_type": "Bearer",
+  "user": { "id": 4, "name": "Raka", "email": "raka@example.com", "email_verified": false,
+            "workspace_id": 4, "access": { "has_access": false, "on_trial": false,
+            "trial_ends_at": null, "lifetime": false } } }
+```
+
+### POST /api/login
+```json
+{ "email": "demo@kasku.test", "password": "password", "device_name": "postman" }
+```
+Respons `200`: `{ "message": "Berhasil masuk.", "token": "2|xxxx", "token_type": "Bearer", "user": { ... } }`
+Salah kredensial → `422` dengan `errors.email`.
+
+### POST /api/logout
+Respons `200`: `{ "message": "Berhasil keluar." }`
+
+## Transaksi
+
+Objek transaksi:
+```json
+{ "id": 77, "workspace_id": 1, "user_id": 1, "type": "expense", "amount": 15000,
+  "amount_formatted": "Rp 15.000", "transaction_date": "2026-12-03", "wallet": "Tunai",
+  "note": "Warteg Bahari", "source": "manual",
+  "category": { "id": 5, "name": "Makan & minum", "type": "expense" },
+  "created_at": "2026-12-03T11:51:57+07:00", "updated_at": "2026-12-03T11:51:57+07:00" }
+```
+
+### GET /api/transactions
+Query opsional:
+
+| Parameter | Contoh | Keterangan |
+|---|---|---|
+| `q` | `warteg` | Cari di catatan, dompet, dan nama kategori |
+| `type` | `expense` | `income` atau `expense` |
+| `category_id` | `5` | Filter kategori |
+| `from`, `to` | `2026-12-01` | Rentang tanggal |
+| `per_page` | `15` | 1–100, default 15 |
+| `page` | `2` | Halaman |
+
+Respons `200`: `{ "data": [ ...transaksi ], "links": { "first", "last", "prev", "next" }, "meta": { "current_page", "per_page", "total", ... } }`
+
+### POST /api/transactions
+```json
+{ "type": "expense", "amount": 15000, "transaction_date": "2026-12-03",
+  "category_id": 5, "wallet": "GoPay", "note": "Warteg Bahari" }
+```
+
+| Kolom | Aturan |
+|---|---|
+| `type` | wajib, `income` / `expense` |
+| `amount` | wajib, bilangan bulat rupiah ≥ 1 |
+| `transaction_date` | wajib, tanggal `YYYY-MM-DD` |
+| `category_id` | opsional, kategori milik workspace sendiri dengan tipe yang sama |
+| `wallet` | wajib, teks ≤ 50 karakter (mis. Tunai, GoPay) |
+| `note` | opsional, ≤ 255 karakter |
+
+Respons `201`: `{ "data": { ...transaksi }, "message": "Transaksi berhasil dibuat." }`
+
+### GET /api/transactions/{id}
+Respons `200`: `{ "data": { ...transaksi } }`. Milik workspace lain → `404 {"message":"Data tidak ditemukan."}`
+
+### PUT /api/transactions/{id}
+Kirim kolom yang ingin diubah saja, contoh `{ "amount": 17000, "note": "Warteg + es teh" }`.
+Respons `200`: `{ "data": { ... }, "message": "Transaksi berhasil diperbarui." }`
+
+### DELETE /api/transactions/{id}
+Respons `200`: `{ "message": "Transaksi berhasil dihapus." }`
+
+## Contoh cURL
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8000/api/login -H "Accept: application/json" \
+  -H "Content-Type: application/json" -d '{"email":"demo@kasku.test","password":"password"}' | jq -r .token)
+
+curl -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8000/api/transactions?q=kopi&per_page=5"
+```
