@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'access' => EnsureHasAccess::class,
         ]);
         $middleware->throttleApi('api');
+        $middleware->validateCsrfTokens(except: ['payments/midtrans/notification']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Semua error di /api/* dibalas JSON.

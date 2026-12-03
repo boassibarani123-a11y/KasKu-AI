@@ -3,6 +3,8 @@
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UpgradeController;
@@ -27,7 +29,16 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/upgrade', [UpgradeController::class, 'show'])->name('upgrade');
+    Route::post('/payments', [PaymentController::class, 'checkout'])->middleware('throttle:10,1')->name('payments.checkout');
+    Route::get('/payments/{order}', [PaymentController::class, 'show'])->name('payments.show');
+    Route::get('/payments/{order}/status', [PaymentController::class, 'status'])->middleware('throttle:60,1')->name('payments.status');
+    Route::post('/payments/{order}/refresh', [PaymentController::class, 'refresh'])->middleware('throttle:10,1')->name('payments.refresh');
 });
+
+// Webhook Midtrans (dikecualikan dari CSRF di bootstrap/app.php).
+Route::post('/payments/midtrans/notification', MidtransWebhookController::class)
+    ->middleware('throttle:120,1')
+    ->name('payments.notification');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

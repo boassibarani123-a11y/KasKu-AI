@@ -34,9 +34,65 @@
                     <p class="text-body-md text-muted">QRIS, GoPay, ShopeePay, virtual account bank, dan lainnya dipilih di jendela pembayaran.</p>
                 </div>
 
-                <button type="button" disabled class="btn-primary w-full" title="Aktif di Tahap 3">Bayar sekarang (segera tersedia)</button>
+                @if ($configured)
+                    <div x-data="checkout(@js(route('payments.checkout')))" class="flex flex-col gap-sm">
+                        <button type="button" class="btn-primary w-full" @click="pay()" :disabled="loading">
+                            <span x-show="!loading">Bayar sekarang</span>
+                            <span x-show="loading" x-cloak>Menyiapkan pembayaran…</span>
+                        </button>
+                        <p x-show="error" x-cloak x-text="error" class="field-error text-center" role="alert"></p>
+                    </div>
+                @else
+                    <button type="button" disabled class="btn-primary w-full">Bayar sekarang</button>
+                    <p class="field-error text-center">Pembayaran belum dikonfigurasi (MIDTRANS_SERVER_KEY / MIDTRANS_CLIENT_KEY kosong).</p>
+                @endif
+
+                @if ($pendingOrder)
+                    <a href="{{ route('payments.show', $pendingOrder) }}" class="text-label-md text-primary hover:underline text-center">
+                        Lihat status pembayaran terakhir ({{ $pendingOrder->order_code }})
+                    </a>
+                @endif
             @endif
         </section>
         <p class="text-center text-label-sm text-muted">Data tetap milikmu · Pembayaran tidak pernah ditandai lunas dari browser</p>
     </div>
+    @if ($configured && ! $user->hasLifetime())
+        @push('scripts')
+            <script src="{{ config('midtrans.snap_js') }}" data-client-key="{{ config('midtrans.client_key') }}"></script>
+            <script>
+                function checkout(url) {
+                    return {
+                        loading: false,
+                        error: '',
+                        async pay() {
+                            this.loading = true;
+                            this.error = '';
+                            try {
+                                const res = await fetch(url, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                                    },
+                                });
+                                const data = await res.json();
+                                if (!res.ok) throw new Error(data.message || 'Gagal memulai pembayaran.');
+                                // Hasil popup hanya untuk navigasi; status lunas ditentukan server via webhook.
+                                const go = () => (window.location.href = data.status_url);
+                                window.snap.pay(data.snap_token, {
+                                    onSuccess: go,
+                                    onPending: go,
+                                    onError: go,
+                                    onClose: () => { this.loading = false; this.error = 'Popup ditutup. Kamu bisa melanjutkan pembayaran kapan saja.'; },
+                                });
+                            } catch (e) {
+                                this.loading = false;
+                                this.error = e.message;
+                            }
+                        },
+                    };
+                }
+            </script>
+        @endpush
+    @endif
 </x-app-layout>

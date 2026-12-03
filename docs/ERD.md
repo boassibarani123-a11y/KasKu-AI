@@ -1,4 +1,4 @@
-# ERD KasKu AI (Tahap 2)
+# ERD KasKu AI
 
 Entitas utama untuk tugas kuliah adalah **transactions** (CRUD lengkap + API).
 Semua tabel data membawa `workspace_id` (multi-tenant); `transactions.user_id`
@@ -16,6 +16,7 @@ erDiagram
     CATEGORIES |o--o{ TRANSACTIONS : "mengelompokkan"
     CATEGORIES ||--o{ BUDGETS : "dibatasi"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : "token API (Sanctum)"
+    USERS ||--o{ ORDERS : "membeli lisensi"
 
     USERS {
         bigint id PK
@@ -70,6 +71,17 @@ erDiagram
         date month "tanggal 1"
         bigint amount
     }
+    ORDERS {
+        bigint id PK
+        bigint user_id FK
+        string order_code UK
+        bigint amount
+        string status "pending | paid | failed | expired"
+        string midtrans_ref "nullable"
+        string payment_type "nullable"
+        timestamp paid_at "nullable"
+        json raw_payload "nullable"
+    }
     PERSONAL_ACCESS_TOKENS {
         bigint id PK
         string tokenable_type
@@ -86,4 +98,5 @@ erDiagram
   ditambah policy per model. Data workspace lain selalu menghasilkan 404.
 - `categories.type` harus sama dengan `transactions.type` (divalidasi di FormRequest).
 - Menghapus kategori tidak menghapus transaksi (`category_id` menjadi NULL).
-- Tabel `orders`, `ai_usage`, dan `category_corrections` menyusul di Tahap 3–4.
+- `orders` milik user (lisensi per akun), bukan data workspace; tidak memakai `workspace_id`.
+- Tabel `ai_usage` dan `category_corrections` menyusul di Tahap 4.

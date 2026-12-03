@@ -122,3 +122,15 @@ TOKEN=$(curl -s -X POST http://localhost:8000/api/login -H "Accept: application/
 curl -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
   "http://localhost:8000/api/transactions?q=kopi&per_page=5"
 ```
+
+## Endpoint web pembayaran (bukan bagian API kuliah)
+
+| Method | Path | Keterangan |
+|---|---|---|
+| POST | `/payments` | Membuat order + Snap token (sesi login, CSRF) |
+| GET | `/payments/{order_code}` | Halaman status (dibaca dari database) |
+| GET | `/payments/{order_code}/status` | Status JSON untuk polling |
+| POST | `/payments/{order_code}/refresh` | Cek status ke Midtrans dari server |
+| POST | `/payments/midtrans/notification` | Webhook Midtrans (tanpa CSRF, wajib signature valid) |
+
+Detail alur dan setup sandbox: [MIDTRANS.md](MIDTRANS.md).
