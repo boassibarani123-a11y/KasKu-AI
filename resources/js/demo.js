@@ -113,7 +113,7 @@ export default function kaskuDemo() {
 
         get donut() {
             const segs = this.segments;
-            if (!segs.length) return '#D8DCE6';
+            if (!segs.length) return 'rgb(var(--c-border))';
             let at = 0;
             const stops = segs.map((s) => { const from = at; at += s.percent; return `${s.color} ${from}% ${at}%`; });
             return `conic-gradient(${stops.join(', ')})`;

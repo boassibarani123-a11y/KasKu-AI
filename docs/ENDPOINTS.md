@@ -179,3 +179,24 @@ Detail PWA: [PWA.md](PWA.md).
 | DELETE | `/imports/{token}` | Batalkan & hapus file sementara |
 | GET | `/reports?month=YYYY-MM` | Laporan bulanan |
 | GET | `/reports/export?month=YYYY-MM` atau `?from=&to=` | Unduh CSV (maks 1 tahun) |
+| GET | `/reports/pdf?month=YYYY-MM` | Unduh laporan bulanan PDF (throttle 10/menit) |
+
+## Endpoint web keuangan lanjutan (sesi login + CSRF, bukan bagian API kuliah)
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/wallets` | Saldo per dompet + riwayat transfer |
+| POST / PATCH / DELETE | `/wallets`, `/wallets/{wallet}` | Kelola dompet (`name`, `icon`, `opening_balance`); ganti nama ikut memperbarui transaksi; hapus ditolak bila masih dipakai |
+| POST | `/wallets/transfers` | Transfer antar-dompet (`from_wallet_id`, `to_wallet_id`, `amount`, `transfer_date`, `note`) |
+| DELETE | `/wallets/transfers/{transfer}` | Hapus transfer |
+| GET / POST | `/recurring` | Daftar & buat transaksi rutin (`type`, `amount`, `category_id`, `wallet`, `note`, `frequency`, `month_day`/`weekday`, `start_date`) |
+| PATCH | `/recurring/{recurring}/toggle` | Jeda / aktifkan |
+| DELETE | `/recurring/{recurring}` | Hapus (transaksi yang sudah tercatat tetap ada) |
+| GET / POST | `/goals` | Daftar & buat target tabungan |
+| PATCH / DELETE | `/goals/{goal}` | Ubah / hapus target |
+| POST | `/goals/{goal}/deposits` | Setor (`direction=in`) atau tarik (`direction=out`) |
+| GET | `/settings` | Pengaturan pengingat & tema |
+| PATCH | `/settings/reminder` | `reminder_enabled`, `reminder_time` (HH:MM, WIB) |
+| POST / DELETE | `/settings/push` | Simpan / cabut langganan push perangkat (`endpoint` https, `keys.p256dh`, `keys.auth`); JSON |
+| POST | `/settings/push/test` | Kirim notifikasi uji (throttle 5/menit) |
+| GET | `/transactions/create?type=&amount=&note=&category_id=&transaction_date=&wallet=` | Pra-isi formulir (dipakai draf asisten); nilai tidak valid diabaikan |

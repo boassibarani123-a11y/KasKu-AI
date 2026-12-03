@@ -2,6 +2,9 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
 // Token desain diambil dari design/kasku_ai_design_system.md (Google Stitch).
+// Warna dari CSS variable (lihat resources/css/app.css) agar mode gelap cukup mengganti nilai variabel.
+const c = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
@@ -11,34 +14,36 @@ export default {
         './resources/js/**/*.js',
     ],
 
+    darkMode: 'class',
+
     theme: {
         extend: {
             colors: {
-                background: '#EEF1F6',
-                'on-background': '#181A20',
-                surface: '#EEF1F6',
-                'on-surface': '#181A20',
-                'surface-subtle': '#E3E7F0',
-                'on-surface-subtle': '#464B5B',
-                muted: '#565C6E',
-                border: '#D8DCE6',
-                primary: '#6D5BD0',
-                'on-primary': '#FFFFFF',
-                'primary-soft': '#E4E0FA',
-                'on-primary-soft': '#43319E',
-                'ai-accent': '#F59E0B',
-                'on-ai-accent': '#181A20',
-                'ai-surface': '#FFFBEB',
-                'on-ai-surface': '#78350F',
-                'ai-border': '#FDE68A',
-                expense: '#C62828',
-                'on-expense': '#FFFFFF',
-                'expense-soft': '#FEF2F2',
-                'on-expense-soft': '#991B1B',
-                income: '#0D9488',
-                'on-income': '#1D1D1D',
-                'income-soft': '#CCFBF1',
-                'on-income-soft': '#115E59',
+                background: c('background'),
+                'on-background': c('on-background'),
+                surface: c('surface'),
+                'on-surface': c('on-surface'),
+                'surface-subtle': c('surface-subtle'),
+                'on-surface-subtle': c('on-surface-subtle'),
+                muted: c('muted'),
+                border: c('border'),
+                primary: c('primary'),
+                'on-primary': c('on-primary'),
+                'primary-soft': c('primary-soft'),
+                'on-primary-soft': c('on-primary-soft'),
+                'ai-accent': c('ai-accent'),
+                'on-ai-accent': c('on-ai-accent'),
+                'ai-surface': c('ai-surface'),
+                'on-ai-surface': c('on-ai-surface'),
+                'ai-border': c('ai-border'),
+                expense: c('expense'),
+                'on-expense': c('on-expense'),
+                'expense-soft': c('expense-soft'),
+                'on-expense-soft': c('on-expense-soft'),
+                income: c('income'),
+                'on-income': c('on-income'),
+                'income-soft': c('income-soft'),
+                'on-income-soft': c('on-income-soft'),
             },
             borderRadius: {
                 sm: '8px',

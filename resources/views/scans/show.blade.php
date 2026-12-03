@@ -88,7 +88,7 @@
                         <label for="wallet" class="field-label">Dompet</label>
                         <input id="wallet" name="wallet" list="wallet-options" maxlength="50" required value="{{ old('wallet', 'Tunai') }}" class="field">
                         <datalist id="wallet-options">
-                            @foreach (config('kasku.wallets') as $w)<option value="{{ $w }}">@endforeach
+                            @foreach (\App\Models\Wallet::suggestions() as $w)<option value="{{ $w }}">@endforeach
                         </datalist>
                     </div>
                     <x-input-error :messages="$errors->get('receipt_scan_id')" />

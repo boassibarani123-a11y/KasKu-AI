@@ -3,7 +3,7 @@
         ['route' => 'dashboard', 'match' => 'dashboard', 'icon' => 'home', 'label' => 'Beranda'],
         ['route' => 'transactions.index', 'match' => 'transactions.*', 'icon' => 'receipt_long', 'label' => 'Transaksi'],
         ['route' => 'assistant', 'match' => 'assistant', 'icon' => 'auto_awesome', 'label' => 'Asisten AI', 'ai' => true],
-        ['route' => 'more', 'match' => ['more', 'budgets.*', 'categories.*', 'profile.*', 'upgrade', 'reports.*', 'imports.*'], 'icon' => 'grid_view', 'label' => 'Lainnya'],
+        ['route' => 'more', 'match' => ['more', 'budgets.*', 'categories.*', 'profile.*', 'upgrade', 'reports.*', 'imports.*', 'wallets.*', 'recurring.*', 'goals.*', 'settings.*'], 'icon' => 'grid_view', 'label' => 'Lainnya'],
     ];
     $workspaceName = auth()->user()?->currentWorkspace?->name;
 @endphp

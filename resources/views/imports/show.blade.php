@@ -120,7 +120,7 @@
                 <label class="flex flex-col gap-xs flex-1">
                     <span class="field-label">Dompet untuk semua transaksi ini</span>
                     <input name="wallet" list="wallet-options" maxlength="50" required value="{{ old('wallet', 'Rekening bank') }}" class="field">
-                    <datalist id="wallet-options">@foreach (config('kasku.wallets') as $w)<option value="{{ $w }}">@endforeach</datalist>
+                    <datalist id="wallet-options">@foreach (\App\Models\Wallet::suggestions() as $w)<option value="{{ $w }}">@endforeach</datalist>
                 </label>
                 <button type="submit" class="btn-primary sm:min-w-[240px]" :disabled="!selected.length">
                     <span x-text="'Impor ' + selected.length + ' transaksi'"></span>

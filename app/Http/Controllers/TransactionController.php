@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\SaveTransaction;
 use App\Http\Requests\Transactions\FilterTransactionRequest;
+use App\Http\Requests\Transactions\PrefillTransactionRequest;
 use App\Http\Requests\Transactions\StoreTransactionRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
 use App\Models\Category;
@@ -32,15 +33,10 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(PrefillTransactionRequest $request): View
     {
-        $this->authorize('create', Transaction::class);
-
         return view('transactions.form', [
-            'transaction' => new Transaction([
-                'type' => request('type') === 'income' ? 'income' : 'expense',
-                'transaction_date' => now(),
-            ]),
+            'transaction' => new Transaction($request->prefill()),
             'categories' => Category::orderBy('name')->get(),
         ]);
     }

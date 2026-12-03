@@ -13,13 +13,18 @@ Multi-tenant (workspace), bisa dipasang sebagai PWA, trial 3 hari, lalu akses se
 - **Kategori & anggaran** bulanan per kategori dengan progres dan peringatan.
 - **AI** (Ollama/Claude, lewat queue, kuota harian): kategori otomatis bertingkat, scan struk (OCR), insight beranda, asisten chat. Aplikasi tetap jalan penuh tanpa AI. → [docs/AI.md](docs/AI.md)
 - **Impor CSV mutasi** dengan pemetaan kolom dan deteksi duplikat; "Hubungkan bank" segera hadir (tanpa menyimpan kredensial bank/e-wallet).
-- **Laporan bulanan** (arus kas 4 bulan, kategori terbesar, rasio menabung) + **export CSV**.
+- **Laporan bulanan** (arus kas 4 bulan, kategori terbesar, rasio menabung) + **export CSV & PDF**.
+- **Dompet & saldo**: saldo awal per dompet, saldo berjalan, transfer antar-dompet (tidak dihitung sebagai pemasukan/pengeluaran).
+- **Transaksi rutin**: harian/mingguan/bulanan dicatat otomatis oleh scheduler (idempotent, tidak dobel).
+- **Target tabungan**: setor/tarik, progres, dan saran sisihan per bulan menuju tenggat.
+- **Pengingat harian** lewat notifikasi push (Web Push/VAPID, tanpa data keuangan di notifikasi) + **mode gelap**.
+- **Asisten menyusun draf transaksi**: "catat makan 25rb" → formulir terisi; tersimpan hanya setelah user menekan Simpan.
 - **API JSON** (Sanctum): `/api/transactions` CRUD + register/login/logout. → [docs/ENDPOINTS.md](docs/ENDPOINTS.md)
 - **Pembayaran** lifetime Midtrans Snap: webhook dengan verifikasi signature, cocokkan nominal, idempotent. → [docs/MIDTRANS.md](docs/MIDTRANS.md)
 - **PWA**: installable, cache aset, halaman offline, antrean input offline lalu sinkron. → [docs/PWA.md](docs/PWA.md)
 - **Landing page** dengan demo interaktif 100% di browser + halaman legal (DRAF, perlu ditinjau).
 
-ERD: [docs/ERD.md](docs/ERD.md) · Deploy: [docs/DEPLOY.md](docs/DEPLOY.md)
+ERD: [docs/ERD.md](docs/ERD.md) · Deploy: [docs/DEPLOY.md](docs/DEPLOY.md) · **Sebelum dipakai orang lain: [docs/PRODUKSI.md](docs/PRODUKSI.md)**
 
 ## Stack
 
@@ -65,6 +70,10 @@ php artisan schedule:work     # lokal; di server pakai cron (lihat docs/DEPLOY.m
 ```
 
 Tanpa worker, job AI menumpuk di tabel `jobs` (aplikasi tetap berfungsi tanpa hasil AI).
+Scheduler menjalankan transaksi rutin (`recurring:run`) dan pengingat (`reminders:send`).
+
+Notifikasi pengingat butuh kunci VAPID: `php artisan kasku:vapid`, salin hasilnya ke `.env`.
+Push hanya jalan di `localhost` atau HTTPS.
 
 ## Konfigurasi
 

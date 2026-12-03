@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Reports\ReportRequest;
 use App\Models\Transaction;
 use App\Services\MonthlyReport;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -19,6 +21,31 @@ class ReportController extends Controller
             'prev' => $month->copy()->subMonthNoOverflow()->format('Y-m'),
             'next' => $month->copy()->addMonthNoOverflow()->lte(now()->startOfMonth()) ? $month->copy()->addMonthNoOverflow()->format('Y-m') : null,
         ]);
+    }
+
+    /**
+     * Laporan bulanan PDF: ringkasan, arus kas 4 bulan, kategori, dan daftar transaksi.
+     * Dirender di server (dompdf, tanpa akses jaringan/remote file).
+     */
+    public function pdf(ReportRequest $request, MonthlyReport $report): Response
+    {
+        $month = $request->month();
+        $data = $report->build($month);
+        $transactions = Transaction::query()
+            ->with('category:id,name')
+            ->whereBetween('transaction_date', [$month->copy()->startOfMonth()->toDateString(), $month->copy()->endOfMonth()->toDateString()])
+            ->orderBy('transaction_date')->orderBy('id')
+            ->limit(1000)
+            ->get(['id', 'transaction_date', 'type', 'amount', 'wallet', 'note', 'category_id']);
+
+        $pdf = Pdf::loadView('reports.pdf', [
+            'r' => $data,
+            'transactions' => $transactions,
+            'workspace' => $request->user()->currentWorkspace?->name,
+        ])->setPaper('a4')->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans']);
+
+        return $pdf->download('kasku-laporan-'.$month->format('Y-m').'.pdf')
+            ->header('Cache-Control', 'private, no-store');
     }
 
     /**

@@ -1,6 +1,6 @@
 @php
-    $initial = $messages->map(fn ($m) => ['id' => $m->id, 'role' => $m->role, 'content' => $m->content, 'status' => $m->status])->values();
-    $suggestions = ['Kenapa bulan ini boros?', 'Ringkas pengeluaran minggu ini', 'Kategori mana yang paling naik?', 'Apakah anggaranku aman?'];
+    $initial = $messages->map(fn ($m) => ['id' => $m->id, 'role' => $m->role, 'content' => $m->content, 'status' => $m->status, 'draft' => $m->draft()])->values();
+    $suggestions = ['Kenapa bulan ini boros?', 'Kategori mana yang paling naik?', 'Apakah anggaranku aman?', 'Catat makan siang 25rb'];
 @endphp
 <x-app-layout title="Asisten AI">
     <div class="max-w-3xl w-full mx-auto flex flex-col gap-lg pb-[96px]"
@@ -52,7 +52,21 @@
                         </div>
                     </template>
                     <p class="text-body-md whitespace-pre-line" :class="m.status === 'failed' ? 'text-muted italic' : ''"
-                       x-text="m.status === 'pending' ? 'Sedang menganalisis…' : m.content"></p>
+                       x-text="m.status === 'pending' ? (m.content ? m.content + ' ▍' : 'Sedang menganalisis…') : m.content"></p>
+                    <template x-if="m.draft">
+                        <div class="rounded-md border border-border bg-surface-subtle p-md flex flex-col gap-sm">
+                            <div class="flex items-center justify-between gap-sm">
+                                <span class="badge" :class="m.draft.type === 'income' ? 'bg-income-soft text-on-income-soft' : 'bg-expense-soft text-on-expense-soft'"
+                                      x-text="m.draft.type === 'income' ? 'Pemasukan' : 'Pengeluaran'"></span>
+                                <span class="text-title-md amount text-on-surface" x-text="'Rp ' + Number(m.draft.amount).toLocaleString('id-ID')"></span>
+                            </div>
+                            <p class="text-body-md text-on-surface" x-text="m.draft.note"></p>
+                            <p class="text-label-sm text-muted" x-text="[m.draft.category_name || 'Kategori belum dipilih', m.draft.wallet, m.draft.transaction_date].filter(Boolean).join(' · ')"></p>
+                            <a :href="m.draft.url" class="btn-primary self-start min-h-[40px] text-label-md">
+                                <x-icon name="edit_note" class="text-[18px]" />Buka formulir &amp; simpan
+                            </a>
+                        </div>
+                    </template>
                 </div>
             </template>
         </div>
@@ -77,7 +91,7 @@
             <div class="max-w-3xl mx-auto flex items-center gap-sm">
                 <label for="ai-input" class="sr-only">Pertanyaan</label>
                 <input id="ai-input" x-model="draft" maxlength="500" :disabled="!enabled || remaining <= 0"
-                       placeholder="Tanya soal pengeluaranmu..." class="field flex-1">
+                       placeholder="Tanya, atau ketik: catat makan 25rb" class="field flex-1">
                 <button type="submit" class="btn-primary w-[44px] px-0" aria-label="Kirim pertanyaan"
                         :disabled="busy || !enabled || remaining <= 0 || draft.trim().length < 3">
                     <x-icon name="send" class="text-[20px]" />
@@ -112,16 +126,23 @@
                         } catch (e) { this.error = 'Koneksi bermasalah. Coba lagi.'; }
                         finally { this.busy = false; }
                     },
+                    polling: false,
                     async poll() {
-                        const pending = this.messages.filter((m) => m.status === 'pending').map((m) => m.id);
-                        if (!pending.length) return;
-                        try {
-                            const res = await fetch(`${pollUrl}?ids=${pending.join(',')}`, { headers: { Accept: 'application/json' } });
-                            const data = await res.json();
-                            data.messages.forEach((u) => { const i = this.messages.findIndex((m) => m.id === u.id); if (i >= 0) this.messages[i] = u; });
-                            this.remaining = data.remaining;
-                        } catch (e) {}
-                        setTimeout(() => this.poll(), 2500);
+                        if (this.polling) return; // satu loop polling saja
+                        this.polling = true;
+                        while (true) {
+                            const pending = this.messages.filter((m) => m.status === 'pending').map((m) => m.id);
+                            if (!pending.length) break;
+                            try {
+                                const res = await fetch(`${pollUrl}?ids=${pending.join(',')}`, { headers: { Accept: 'application/json' } });
+                                const data = await res.json();
+                                data.messages.forEach((u) => { const i = this.messages.findIndex((m) => m.id === u.id); if (i >= 0) this.messages[i] = u; });
+                                this.remaining = data.remaining;
+                                this.$nextTick(() => window.scrollTo({ top: document.body.scrollHeight }));
+                            } catch (e) {}
+                            await new Promise((r) => setTimeout(r, 800));
+                        }
+                        this.polling = false;
                     },
                 };
             }

@@ -31,6 +31,19 @@ abstract class JsonModelProvider implements AiProvider
      */
     abstract protected function send(string $system, array $messages): string;
 
+    /**
+     * Versi streaming; driver yang tidak mendukung cukup memanggil send() lalu meneruskan hasil utuh.
+     *
+     * @param  callable(string): void  $onDelta  menerima teks mentah lengkap sejauh ini
+     */
+    protected function stream(string $system, array $messages, callable $onDelta): string
+    {
+        $raw = $this->send($system, $messages);
+        $onDelta($raw);
+
+        return $raw;
+    }
+
     public function categorize(string $description, string $type, array $categoryNames): array
     {
         $result = $this->ask(
@@ -96,7 +109,7 @@ abstract class JsonModelProvider implements AiProvider
         return ['insight' => $result['insight'], 'tips' => array_values($result['tips'])];
     }
 
-    public function chat(array $aggregates, array $history, string $question): array
+    public function chat(array $aggregates, array $history, string $question, ?callable $onPartial = null): array
     {
         // Riwayat dikirim sebagai giliran chat asli (lebih alami untuk model). Giliran user tetap dibungkus <data>,
         // giliran asisten ditulis ulang dalam format JSON yang sama supaya model konsisten membalas JSON.
@@ -114,6 +127,7 @@ abstract class JsonModelProvider implements AiProvider
             .'Isi "jenis": '
             .'"sapaan" = hanya sapaan/basa-basi/terima kasih; '
             .'"bantuan" = bertanya kamu bisa apa / cara memakai asisten; '
+            .'"catat" = meminta mencatat/menambah transaksi baru (mis. "catat makan 25rb", "tadi beli bensin 20 ribu"); '
             .'"keuangan" = tentang uang, pengeluaran, pemasukan, boros/hemat, anggaran, tabungan, kategori, transaksi, '
             .'atau tips mengatur keuangan; '
             .'"lain" = di luar itu (puisi, cerita, PR, kode, berita, dll). '
@@ -123,13 +137,14 @@ abstract class JsonModelProvider implements AiProvider
             .'praktis dan relevan (mis. buat anggaran, catat jajan kecil, bandingkan harga), tanpa saran investasi spesifik. '
             .'Jangan menyebut kata "fakta" atau "data JSON" ke pengguna. '
             .'Bahasa Indonesia santai, hangat, dan sopan dengan sapaan "kamu", 2-5 kalimat. '
-            .'Skema: {"jenis": "sapaan"|"bantuan"|"keuangan"|"lain", "answer": string}.',
+            .'Untuk "catat": answer cukup satu kalimat konfirmasi singkat. '
+            .'Skema (tulis "jenis" lebih dulu): {"jenis": "sapaan"|"bantuan"|"catat"|"keuangan"|"lain", "answer": string}.',
             [
                 'fakta' => $aggregates['fakta'] ?? $aggregates,
                 'pertanyaan' => $question,
             ],
             [
-                'jenis' => ['nullable', 'string', Rule::in(['sapaan', 'bantuan', 'keuangan', 'lain'])],
+                'jenis' => ['nullable', 'string', Rule::in(['sapaan', 'bantuan', 'catat', 'keuangan', 'lain'])],
                 'answer' => ['required', 'string', 'max:1500'],
             ],
             function (array $json) {
@@ -140,15 +155,66 @@ abstract class JsonModelProvider implements AiProvider
                 return $json;
             },
             $prior,
+            // Teruskan potongan jawaban hanya bila jenisnya sudah pasti "keuangan" (jenis lain diganti teks server).
+            $onPartial ? function (string $raw) use ($onPartial) {
+                if (self::partialField($raw, 'jenis') === 'keuangan' && ($answer = self::partialField($raw, 'answer')) !== null) {
+                    $onPartial($answer);
+                }
+            } : null,
         );
 
         // Sapaan, pertanyaan kemampuan, dan topik di luar keuangan dibalas teks server (model kecil cenderung mengarang).
-        return ['answer' => match ($result['jenis'] ?? null) {
+        $jenis = $result['jenis'] ?? 'keuangan';
+
+        return ['jenis' => $jenis, 'answer' => match ($jenis) {
             'sapaan' => self::GREETING_REPLY,
             'bantuan' => self::HELP_REPLY,
             'lain' => self::OFF_TOPIC_REPLY,
             default => $result['answer'],
         }];
+    }
+
+    /**
+     * Ambil nilai string sebuah field dari JSON yang mungkin belum lengkap (sedang di-stream).
+     * Mengembalikan teks sejauh yang sudah diterima, atau null bila field belum muncul.
+     */
+    public static function partialField(string $raw, string $field): ?string
+    {
+        if (! preg_match('/"'.preg_quote($field, '/').'"\s*:\s*"/', $raw, $m, PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+
+        $out = '';
+        $len = strlen($raw);
+        for ($i = $m[0][1] + strlen($m[0][0]); $i < $len; $i++) {
+            $ch = $raw[$i];
+            if ($ch === '"') {
+                break;
+            }
+            if ($ch !== '\\') {
+                $out .= $ch;
+
+                continue;
+            }
+            $next = $raw[$i + 1] ?? null;
+            if ($next === null) {
+                break; // escape terpotong: tunggu potongan berikutnya
+            }
+            if ($next === 'u') {
+                $hex = substr($raw, $i + 2, 4);
+                if (strlen($hex) < 4) {
+                    break;
+                }
+                $out .= json_decode('"\\u'.$hex.'"') ?? '';
+                $i += 5;
+
+                continue;
+            }
+            $out .= ['n' => "\n", 't' => "\t", 'r' => '', '"' => '"', '\\' => '\\', '/' => '/'][$next] ?? $next;
+            $i++;
+        }
+
+        return $out;
     }
 
     public const GREETING_REPLY = 'Halo! Aku asisten keuangan KasKu AI. Kamu bisa tanya misalnya "Bulan ini boros nggak?", '
@@ -159,8 +225,9 @@ abstract class JsonModelProvider implements AiProvider
         ."• Menunjukkan kategori pengeluaran terbesar dan yang paling naik.\n"
         ."• Mengecek apakah anggaranmu masih aman.\n"
         ."• Memberi tips sederhana untuk berhemat dan mengatur anggaran.\n"
+        ."• Menyiapkan draf transaksi: ketik misalnya \"catat makan siang 25rb\", lalu periksa dan simpan di formulir.\n"
         .'Aku hanya melihat ringkasan angka per kategori (bukan catatan atau identitasmu), dan tidak bisa mengubah data. '
-        .'Untuk mencatat transaksi, pakai tombol "Catat transaksi" atau scan struk.';
+        .'Draf transaksi baru tersimpan setelah kamu menekan Simpan.';
 
     public const OFF_TOPIC_REPLY = 'Maaf, aku hanya bisa membantu soal keuanganmu di KasKu AI, seperti pengeluaran, '
         .'pemasukan, kategori, dan anggaran. Coba tanya misalnya "Bulan ini paling boros di mana?".';
@@ -168,13 +235,13 @@ abstract class JsonModelProvider implements AiProvider
     /**
      * @param  array<string, array<int, mixed>>  $rules
      */
-    protected function ask(string $task, array $data, array $rules, ?callable $normalize = null, array $prior = []): array
+    protected function ask(string $task, array $data, array $rules, ?callable $normalize = null, array $prior = [], ?callable $onDelta = null): array
     {
         $system = self::GUARD."\n\n".$task;
         $messages = [...$prior, ['role' => 'user', 'content' => $this->dataBlock($data)]];
 
         for ($attempt = 1; $attempt <= 2; $attempt++) {
-            $raw = $this->send($system, $messages);
+            $raw = $onDelta ? $this->stream($system, $messages, $onDelta) : $this->send($system, $messages);
             $json = $this->decode($raw);
 
             if (is_array($json)) {

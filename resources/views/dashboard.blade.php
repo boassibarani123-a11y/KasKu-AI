@@ -79,7 +79,7 @@
                 <div class="flex items-center gap-xl">
                     <div class="relative w-32 h-32 shrink-0">
                         <svg viewBox="0 0 36 36" class="w-32 h-32 -rotate-90" role="img" aria-label="Grafik pengeluaran per kategori">
-                            <circle cx="18" cy="18" r="14" fill="none" stroke="#D8DCE6" stroke-width="4.5"></circle>
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="rgb(var(--c-border))" stroke-width="4.5"></circle>
                             @foreach ($data['segments'] as $s)
                                 <circle cx="18" cy="18" r="14" fill="none" pathLength="100" stroke="{{ $s['color'] }}" stroke-width="4.5"
                                         stroke-dasharray="{{ $s['percent'] }} 100" stroke-dashoffset="{{ $s['offset'] }}"></circle>

@@ -18,6 +18,7 @@ use App\Services\Ai\Ocr\OcrEngine;
 use App\Services\Ai\Providers\ClaudeProvider;
 use App\Services\Ai\Providers\JsonModelProvider;
 use App\Services\Ai\Providers\OllamaProvider;
+use App\Services\Ai\TransactionDraftParser;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
@@ -548,4 +549,110 @@ test('job kategorisasi berjalan di workspace yang benar', function () {
     );
 
     expect($tx->fresh()->category_id)->toBe(aiCat($user, 'Belanja')->id);
+});
+
+/* ---------- Streaming ---------- */
+
+function sseBody(string $json): string
+{
+    return collect(str_split($json, 7))
+        ->map(fn ($piece) => 'data: '.json_encode(['choices' => [['delta' => ['content' => $piece]]]])."\n\n")
+        ->implode('')."data: [DONE]\n\n";
+}
+
+test('chat streaming meneruskan potongan jawaban keuangan secara bertahap', function () {
+    useOllama();
+    Http::fake(['ollama.test/*' => Http::response(sseBody('{"jenis":"keuangan","answer":"Bulan ini kamu lebih hemat 10%."}'))]);
+    $partials = [];
+
+    $result = app(OllamaProvider::class)->chat(['fakta' => ['x']], [], 'boros?', function ($p) use (&$partials) {
+        $partials[] = $p;
+    });
+
+    expect($result['answer'])->toBe('Bulan ini kamu lebih hemat 10%.')
+        ->and(count($partials))->toBeGreaterThan(2)
+        ->and(end($partials))->toBe('Bulan ini kamu lebih hemat 10%.');
+    Http::assertSent(fn (Request $r) => $r['stream'] === true);
+});
+
+test('chat streaming tidak menampilkan potongan untuk topik di luar keuangan', function () {
+    useOllama();
+    Http::fake(['ollama.test/*' => Http::response(sseBody('{"jenis":"lain","answer":"Kucing berbulu hitam..."}'))]);
+    $partials = [];
+
+    $result = app(OllamaProvider::class)->chat(['fakta' => ['x']], [], 'puisi kucing', function ($p) use (&$partials) {
+        $partials[] = $p;
+    });
+
+    expect($partials)->toBe([])->and($result['answer'])->toBe(JsonModelProvider::OFF_TOPIC_REPLY);
+});
+
+/* ---------- Draf transaksi dari chat ---------- */
+
+test('parser draf memahami rb, jt, titik ribuan, pemasukan, tanggal, dan dompet', function (string $text, ?array $expected) {
+    Carbon::setTestNow('2026-12-03 10:00:00');
+    $draft = app(TransactionDraftParser::class)->parse($text);
+
+    if ($expected === null) {
+        expect($draft)->toBeNull();
+    } else {
+        expect(array_intersect_key($draft, $expected))->toBe($expected);
+    }
+    Carbon::setTestNow();
+})->with([
+    ['catat makan siang 25rb', ['type' => 'expense', 'amount' => 25000, 'note' => 'Makan siang', 'transaction_date' => '2026-12-03']],
+    ['catat gaji 4,5jt', ['type' => 'income', 'amount' => 4500000, 'note' => 'Gaji']],
+    ['kemarin bayar kos Rp 1.200.000', ['type' => 'expense', 'amount' => 1200000, 'note' => 'Bayar kos', 'transaction_date' => '2026-12-02']],
+    ['tadi beli bensin 20 ribu pakai gopay', ['amount' => 20000, 'note' => 'Beli bensin', 'wallet' => 'GoPay']],
+    ['tolong catat 2 porsi bakso 30.000 ya', ['amount' => 30000, 'note' => '2 porsi bakso']],
+    ['3 hari lalu beli pulsa 50rb', ['note' => 'Beli pulsa', 'transaction_date' => '2026-11-30']],
+    ['catat ngopi', null],
+]);
+
+test('"catat makan 25rb" menghasilkan draf tanpa memanggil model dan TIDAK menyimpan transaksi', function () {
+    useOllama();
+    Http::fake();
+    $user = User::factory()->create();
+    $response = $this->actingAs($user)->postJson('/assistant', ['question' => 'catat makan siang 25rb'])->assertStatus(202);
+
+    $message = $this->getJson('/assistant/messages?ids='.$response->json('messages.1.id'))->json('messages.0');
+    expect($message['status'])->toBe('done')
+        ->and($message['content'])->toContain('Rp 25.000')->toContain('Belum tersimpan')
+        ->and($message['draft']['amount'])->toBe(25000)
+        ->and($message['draft']['type'])->toBe('expense')
+        ->and($message['draft']['url'])->toContain('/transactions/create?')->toContain('amount=25000');
+    expect(Transaction::withoutGlobalScopes()->count())->toBe(0);
+    Http::assertNothingSent();
+
+    // Formulir terisi dari draf; user yang menekan Simpan.
+    $this->get($message['draft']['url'])->assertOk()->assertSee('Makan siang')->assertSee('25000');
+});
+
+test('model mengenali niat "catat" tapi nominal tetap dari parser; tanpa nominal diminta menyebutkannya', function () {
+    useOllama();
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Http::fake(['ollama.test/*' => Http::response(ollamaReply('{"jenis":"catat","answer":"Sudah aku catat 999 juta!"}'))]);
+    $response = $this->postJson('/assistant', ['question' => 'aku mau nyatet beli buku 45rb'])->assertStatus(202);
+    $message = $this->getJson('/assistant/messages?ids='.$response->json('messages.1.id'))->json('messages.0');
+    expect($message['draft']['amount'])->toBe(45000)->and($message['content'])->not->toContain('999');
+
+    $response = $this->postJson('/assistant', ['question' => 'catat beli buku'])->assertStatus(202);
+    $message = $this->getJson('/assistant/messages?ids='.$response->json('messages.1.id'))->json('messages.0');
+    expect($message['draft'])->toBeNull()->and($message['content'])->toContain('Berapa nominalnya');
+    expect(Transaction::withoutGlobalScopes()->count())->toBe(0);
+});
+
+test('pra-isi formulir mengabaikan nilai tidak valid dan kategori workspace lain', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $foreign = aiCat($other, 'Transportasi');
+    $own = aiCat($user, 'Transportasi');
+
+    $this->actingAs($user)->get('/transactions/create?amount=-5&transaction_date=2099-01-01&category_id='.$foreign->id)
+        ->assertOk()->assertDontSee('2099-01-01')
+        ->assertViewHas('transaction', fn ($t) => $t->amount === null && $t->category_id === null);
+    $this->get('/transactions/create?type=expense&amount=15000&category_id='.$own->id.'&note=Ojek')->assertOk()->assertSee('Ojek')
+        ->assertViewHas('transaction', fn ($t) => (int) $t->amount === 15000 && (int) $t->category_id === $own->id);
 });

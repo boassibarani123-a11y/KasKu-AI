@@ -4,6 +4,23 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @endif
 <meta name="theme-color" content="#6D5BD0">
+<script>
+    // Tema diterapkan sebelum CSS dirender agar tidak berkedip. Pilihan disimpan di perangkat (localStorage).
+    (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        function apply(pref) {
+            var dark = pref === 'dark' || (pref !== 'light' && mq.matches);
+            document.documentElement.classList.toggle('dark', dark);
+        }
+        function pref() { try { return localStorage.getItem('kasku.theme') || 'system'; } catch (e) { return 'system'; } }
+        window.kaskuSetTheme = function (value) {
+            try { localStorage.setItem('kasku.theme', value); } catch (e) {}
+            apply(value);
+        };
+        apply(pref());
+        mq.addEventListener && mq.addEventListener('change', function () { apply(pref()); });
+    })();
+</script>
 <meta name="kasku-sw" content="{{ config('kasku.pwa') ? 'on' : 'off' }}">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any">

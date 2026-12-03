@@ -8,8 +8,10 @@ use App\Models\User;
 use App\Services\Import\CsvReader;
 use App\Services\Import\CsvTransactionSource;
 use App\Services\Import\ValueParser;
+use App\Services\MonthlyReport;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 function csvUpload(string $content, string $name = 'mutasi.csv'): UploadedFile
@@ -240,6 +242,28 @@ test('export rentang tanggal kustom', function () {
     expect($csv)->toContain('Oktober')->not->toContain('Desember');
 
     $this->get('/reports/export?from=2026-10-31&to=2026-10-01')->assertSessionHasErrors('to');
+});
+
+test('laporan PDF bulanan berisi data workspace sendiri saja', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    Transaction::factory()->forUser($user)->create(['type' => 'expense', 'amount' => 25000, 'transaction_date' => '2026-12-02', 'note' => 'Makan siang']);
+    Transaction::factory()->forUser($other)->create(['type' => 'expense', 'amount' => 9, 'transaction_date' => '2026-12-02', 'note' => 'Milik orang lain']);
+
+    $response = $this->actingAs($user)->get('/reports/pdf?month=2026-12');
+    $response->assertOk()->assertDownload('kasku-laporan-2026-12.pdf');
+    expect($response->headers->get('content-type'))->toContain('application/pdf')
+        ->and($response->getContent())->toStartWith('%PDF');
+
+    // Isi view yang dirender (PDF terkompresi, jadi cek lewat HTML-nya).
+    $html = view('reports.pdf', [
+        'r' => app(MonthlyReport::class)->build(Carbon::parse('2026-12-01')),
+        'transactions' => Transaction::whereMonth('transaction_date', 12)->get(),
+        'workspace' => null,
+    ])->render();
+    expect($html)->toContain('Makan siang')->toContain('Rp 25.000')->not->toContain('Milik orang lain');
+
+    $this->get('/reports/pdf?month=bukan-bulan')->assertSessionHasErrors('month');
 });
 
 test('impor dan laporan butuh login dan akses aktif', function () {

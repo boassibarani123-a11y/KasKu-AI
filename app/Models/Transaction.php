@@ -16,7 +16,7 @@ class Transaction extends Model
 
     public const TYPES = ['income', 'expense'];
 
-    public const SOURCES = ['manual', 'import', 'scan', 'ai'];
+    public const SOURCES = ['manual', 'import', 'scan', 'ai', 'recurring'];
 
     protected $attributes = [
         'source' => 'manual',

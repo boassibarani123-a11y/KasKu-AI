@@ -24,6 +24,14 @@ erDiagram
     RECEIPT_SCANS |o--o| TRANSACTIONS : "menjadi"
     WORKSPACES ||--o{ AI_MESSAGES : "riwayat chat"
     WORKSPACES ||--o{ AI_INSIGHTS : "insight bulanan"
+    WORKSPACES ||--o{ WALLETS : "punya"
+    WORKSPACES ||--o{ WALLET_TRANSFERS : "punya"
+    WALLETS ||--o{ WALLET_TRANSFERS : "asal/tujuan"
+    WORKSPACES ||--o{ RECURRING_TRANSACTIONS : "punya"
+    RECURRING_TRANSACTIONS ||--o{ TRANSACTIONS : "menghasilkan (client_ref)"
+    WORKSPACES ||--o{ SAVINGS_GOALS : "punya"
+    SAVINGS_GOALS ||--o{ GOAL_DEPOSITS : "setoran"
+    USERS ||--o{ PUSH_SUBSCRIPTIONS : "perangkat notifikasi"
 
     USERS {
         bigint id PK
@@ -156,3 +164,10 @@ erDiagram
 - Tabel AI (Tahap 4): `ai_usage` (log + kuota harian per user), `category_corrections`
   (koreksi kategori per workspace), `receipt_scans`, `ai_messages`, `ai_insights`. Semuanya
   memakai `workspace_id` + global scope yang sama. Detail: [AI.md](AI.md).
+- Fitur keuangan lanjutan: `wallets` (saldo awal per dompet; `transactions.wallet` tetap teks nama
+  dompet agar kompatibel), `wallet_transfers` (tidak dihitung sebagai pemasukan/pengeluaran),
+  `recurring_transactions` (transaksi hasil jadwal memakai `client_ref` UUID v5 dari id + tanggal
+  sehingga tidak bisa tercatat dua kali), `savings_goals` + `goal_deposits` (nominal bertanda: tarik = negatif).
+- `push_subscriptions` milik user (bukan workspace): endpoint perangkat + kunci publik browser,
+  `endpoint_hash` unik. Kolom `users.reminder_enabled`, `reminder_time`, `reminder_last_sent_on`.
+- `ai_messages.meta` (JSON) menyimpan draf transaksi dari chat; draf tidak pernah disimpan sebagai transaksi otomatis.

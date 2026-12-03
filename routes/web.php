@@ -11,9 +11,13 @@ use App\Http\Controllers\OfflineSyncController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReceiptScanController;
+use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SavingsGoalController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UpgradeController;
+use App\Http\Controllers\WalletController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -55,6 +59,7 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
     // Laporan & export
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'export'])->middleware('throttle:30,1')->name('reports.export');
+    Route::get('/reports/pdf', [ReportController::class, 'pdf'])->middleware('throttle:10,1')->name('reports.pdf');
     // AI: rate limit per menit + quota harian (ai_usage).
     Route::get('/assistant', [AssistantController::class, 'index'])->name('assistant');
     Route::post('/assistant', [AssistantController::class, 'ask'])->middleware('throttle:ai')->name('assistant.ask');
@@ -67,7 +72,31 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
     Route::get('/scans/{scan}', [ReceiptScanController::class, 'show'])->name('scans.show');
     Route::get('/scans/{scan}/status', [ReceiptScanController::class, 'status'])->middleware('throttle:120,1')->name('scans.status');
     Route::get('/scans/{scan}/image', [ReceiptScanController::class, 'image'])->name('scans.image');
+    // Dompet & transfer antar-dompet
+    Route::get('/wallets', [WalletController::class, 'index'])->name('wallets.index');
+    Route::post('/wallets', [WalletController::class, 'store'])->name('wallets.store');
+    Route::patch('/wallets/{wallet}', [WalletController::class, 'update'])->name('wallets.update');
+    Route::delete('/wallets/{wallet}', [WalletController::class, 'destroy'])->name('wallets.destroy');
+    Route::post('/wallets/transfers', [WalletController::class, 'transfer'])->name('wallets.transfer');
+    Route::delete('/wallets/transfers/{transfer}', [WalletController::class, 'destroyTransfer'])->name('wallets.transfers.destroy');
+    // Transaksi rutin
+    Route::get('/recurring', [RecurringTransactionController::class, 'index'])->name('recurring.index');
+    Route::post('/recurring', [RecurringTransactionController::class, 'store'])->name('recurring.store');
+    Route::patch('/recurring/{recurring}/toggle', [RecurringTransactionController::class, 'toggle'])->name('recurring.toggle');
+    Route::delete('/recurring/{recurring}', [RecurringTransactionController::class, 'destroy'])->name('recurring.destroy');
+    // Target tabungan
+    Route::get('/goals', [SavingsGoalController::class, 'index'])->name('goals.index');
+    Route::post('/goals', [SavingsGoalController::class, 'store'])->name('goals.store');
+    Route::patch('/goals/{goal}', [SavingsGoalController::class, 'update'])->name('goals.update');
+    Route::post('/goals/{goal}/deposits', [SavingsGoalController::class, 'deposit'])->name('goals.deposit');
+    Route::delete('/goals/{goal}', [SavingsGoalController::class, 'destroy'])->name('goals.destroy');
     Route::view('/more', 'more')->name('more');
+    // Pengaturan: pengingat harian (Web Push) & tampilan
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::patch('/settings/reminder', [SettingsController::class, 'updateReminder'])->name('settings.reminder');
+    Route::post('/settings/push', [SettingsController::class, 'subscribe'])->middleware('throttle:20,1')->name('settings.push.subscribe');
+    Route::delete('/settings/push', [SettingsController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('settings.push.unsubscribe');
+    Route::post('/settings/push/test', [SettingsController::class, 'test'])->middleware('throttle:5,1')->name('settings.push.test');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

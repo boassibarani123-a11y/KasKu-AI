@@ -29,7 +29,14 @@ return [
     // Registrasi service worker PWA (matikan saat debugging aset).
     'pwa' => (bool) env('PWA_ENABLED', true),
 
+    // Web Push (pengingat harian). Buat kunci: php artisan kasku:vapid
+    'push' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', 'mailto:'.(env('SUPPORT_EMAIL') ?: 'admin@example.com')),
+    ],
+
     'wallets' => ['Tunai', 'Rekening bank', 'GoPay', 'OVO', 'DANA', 'ShopeePay', 'Kartu kredit'],
 
-    'transaction_sources' => ['manual', 'import', 'scan', 'ai'],
+    'transaction_sources' => ['manual', 'import', 'scan', 'ai', 'recurring'],
 ];

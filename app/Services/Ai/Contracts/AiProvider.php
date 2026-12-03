@@ -30,9 +30,10 @@ interface AiProvider
     /**
      * @param  array<string, mixed>  $aggregates
      * @param  list<array{role: string, content: string}>  $history  percakapan workspace ini saja
-     * @return array{answer: string}
+     * @param  (callable(string): void)|null  $onPartial  menerima potongan jawaban selama model masih menulis
+     * @return array{jenis: string, answer: string}
      */
-    public function chat(array $aggregates, array $history, string $question): array;
+    public function chat(array $aggregates, array $history, string $question, ?callable $onPartial = null): array;
 
     public function name(): string;
 

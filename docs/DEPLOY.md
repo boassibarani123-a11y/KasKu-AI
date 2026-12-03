@@ -100,12 +100,12 @@ server {
 
 ```ini
 [program:kasku-worker]
-command=php /var/www/kasku/artisan queue:work database --sleep=3 --tries=1 --timeout=120 --max-time=3600
+command=php /var/www/kasku/artisan queue:work database --sleep=3 --tries=1 --timeout=300 --max-time=3600
 user=www-data
 numprocs=2
 autostart=true
 autorestart=true
-stopwaitsecs=130
+stopwaitsecs=310
 redirect_stderr=true
 stdout_logfile=/var/www/kasku/storage/logs/worker.log
 ```
@@ -120,7 +120,9 @@ supervisorctl reread && supervisorctl update && supervisorctl start kasku-worker
 * * * * * www-data cd /var/www/kasku && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Menjalankan: `orders:expire-stale` (15 menit), `scans:prune` & `imports:prune` (per jam), `queue:prune-failed` (harian).
+Menjalankan: `reminders:send` (5 menit), `orders:expire-stale` (15 menit), `recurring:run`, `scans:prune` & `imports:prune` (per jam), `queue:prune-failed` (harian).
+
+Daftar lengkap persiapan produksi (email, Midtrans, Google, AI, VAPID, backup, dll.): [PRODUKSI.md](PRODUKSI.md).
 
 ## 8. Integrasi pihak ketiga
 

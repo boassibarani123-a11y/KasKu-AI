@@ -79,3 +79,14 @@ php artisan queue:work
 ```
 
 Test memakai `AI_DRIVER=none`, `OCR_DRIVER=none`, dan `Http::fake()`; tidak ada panggilan jaringan nyata.
+
+## Draf transaksi dari chat
+
+Pesan seperti "catat makan siang 25rb", "tadi beli bensin 20 ribu pakai gopay", atau "catat gaji 4,5jt"
+diubah menjadi **draf** oleh `TransactionDraftParser` (aturan, tanpa model). Bila kalimatnya tidak jelas,
+model hanya dipakai untuk mengenali niat (`jenis: "catat"`); nominal, tanggal, dompet, dan catatan tetap
+diambil parser dari kalimat user, bukan dari jawaban model. Kategori disarankan oleh `CategorySuggester`.
+
+Draf disimpan di `ai_messages.meta` dan tampil sebagai kartu dengan tombol **Buka formulir & simpan**
+(`/transactions/create?...`). Tidak ada transaksi yang tersimpan sampai user menekan Simpan; model tetap
+tidak punya tool atau akses tulis.

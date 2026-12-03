@@ -75,6 +75,6 @@ class AssistantController extends Controller
 
     private function present(AiMessage $m): array
     {
-        return ['id' => $m->id, 'role' => $m->role, 'content' => $m->content, 'status' => $m->status];
+        return ['id' => $m->id, 'role' => $m->role, 'content' => $m->content, 'status' => $m->status, 'draft' => $m->draft()];
     }
 }

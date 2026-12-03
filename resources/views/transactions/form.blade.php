@@ -89,7 +89,7 @@
                     <input id="wallet" name="wallet" type="text" list="wallet-options" maxlength="50" required
                            value="{{ old('wallet', $transaction->wallet ?? 'Tunai') }}" class="field px-md">
                     <datalist id="wallet-options">
-                        @foreach (config('kasku.wallets') as $wallet)
+                        @foreach (\App\Models\Wallet::suggestions() as $wallet)
                             <option value="{{ $wallet }}">
                         @endforeach
                     </datalist>

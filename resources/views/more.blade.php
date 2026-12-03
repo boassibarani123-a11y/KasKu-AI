@@ -17,8 +17,11 @@
         </section>
 
         <x-menu-list>
+            <x-menu-item :href="route('wallets.index')" icon="account_balance_wallet" label="Dompet & saldo" sub="Saldo per dompet dan transfer antar-dompet" />
             <x-menu-item :href="route('budgets.index')" icon="savings" label="Anggaran bulanan" />
-            <x-menu-item :href="route('reports.index')" icon="bar_chart" label="Laporan & export CSV" />
+            <x-menu-item :href="route('goals.index')" icon="flag" label="Target tabungan" />
+            <x-menu-item :href="route('recurring.index')" icon="event_repeat" label="Transaksi rutin" sub="Kos, langganan, gaji dicatat otomatis" />
+            <x-menu-item :href="route('reports.index')" icon="bar_chart" label="Laporan & export CSV/PDF" />
         </x-menu-list>
 
         <x-menu-list title="Workspace & kategori">
@@ -34,6 +37,7 @@
 
         <x-menu-list title="Akun">
             <x-menu-item :href="route('profile.edit')" icon="person" label="Profil & keamanan" />
+            <x-menu-item :href="route('settings.index')" icon="settings" label="Pengaturan" sub="Pengingat harian & mode gelap" />
             <x-menu-item :href="route('upgrade')" icon="workspace_premium" label="Lisensi seumur hidup" />
         </x-menu-list>
 

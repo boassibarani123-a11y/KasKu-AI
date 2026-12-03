@@ -2,6 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Token warna (R G B). Nilai terang dari design system; .dark diterapkan oleh skrip tema di <head>. */
+@layer base {
+    :root {
+        --c-background: 238 241 246;
+        --c-on-background: 24 26 32;
+        --c-surface: 238 241 246;
+        --c-on-surface: 24 26 32;
+        --c-surface-subtle: 227 231 240;
+        --c-on-surface-subtle: 70 75 91;
+        --c-muted: 86 92 110;
+        --c-border: 216 220 230;
+        --c-primary: 109 91 208;
+        --c-on-primary: 255 255 255;
+        --c-primary-soft: 228 224 250;
+        --c-on-primary-soft: 67 49 158;
+        --c-ai-accent: 245 158 11;
+        --c-on-ai-accent: 24 26 32;
+        --c-ai-surface: 255 251 235;
+        --c-on-ai-surface: 120 53 15;
+        --c-ai-border: 253 230 138;
+        --c-expense: 198 40 40;
+        --c-on-expense: 255 255 255;
+        --c-expense-soft: 254 242 242;
+        --c-on-expense-soft: 153 27 27;
+        --c-income: 13 148 136;
+        --c-on-income: 29 29 29;
+        --c-income-soft: 204 251 241;
+        --c-on-income-soft: 17 94 89;
+        --shadow-dark: 209 214 224;
+        --shadow-light: 255 255 255;
+        --shadow-btn: 191 198 214;
+        color-scheme: light;
+    }
+    .dark {
+        --c-background: 20 22 29;
+        --c-on-background: 230 232 239;
+        --c-surface: 27 30 38;
+        --c-on-surface: 230 232 239;
+        --c-surface-subtle: 37 41 53;
+        --c-on-surface-subtle: 180 185 201;
+        --c-muted: 156 162 181;
+        --c-border: 46 51 65;
+        --c-primary: 143 128 242;
+        --c-on-primary: 255 255 255;
+        --c-primary-soft: 46 40 86;
+        --c-on-primary-soft: 210 204 255;
+        --c-ai-accent: 245 158 11;
+        --c-on-ai-accent: 24 26 32;
+        --c-ai-surface: 43 35 18;
+        --c-on-ai-surface: 252 211 77;
+        --c-ai-border: 91 74 28;
+        --c-expense: 240 100 100;
+        --c-on-expense: 255 255 255;
+        --c-expense-soft: 58 29 33;
+        --c-on-expense-soft: 252 165 165;
+        --c-income: 45 212 191;
+        --c-on-income: 11 31 28;
+        --c-income-soft: 17 58 54;
+        --c-on-income-soft: 153 246 228;
+        --shadow-dark: 10 11 15;
+        --shadow-light: 38 42 54;
+        --shadow-btn: 8 9 12;
+        color-scheme: dark;
+    }
+}
+
 @layer base {
     html { -webkit-tap-highlight-color: transparent; }
     body { @apply bg-background text-on-background font-sans antialiased; }
@@ -16,8 +82,8 @@
 
 /* Komponen neumorphism sesuai design/ (Stitch). */
 @layer components {
-    .neu-raised { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7); }
-    .neu-inset { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent; }
+    .neu-raised { box-shadow: 6px 6px 14px rgb(var(--shadow-dark)), -6px -6px 14px rgb(var(--shadow-light)); border-color: rgb(var(--shadow-light) / 0.7); }
+    .neu-inset { box-shadow: inset 3px 3px 6px rgb(var(--shadow-dark)), inset -3px -3px 6px rgb(var(--shadow-light)); border-color: transparent; }
 
     .card { @apply bg-surface border border-border rounded-lg p-xl neu-raised; }
     .card-flat { @apply bg-surface border border-border rounded-lg; }
@@ -32,7 +98,7 @@
     .btn { @apply inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-md font-semibold text-label-lg
                   transition duration-state-change ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
                   disabled:opacity-60 disabled:cursor-not-allowed; }
-    .btn-primary { @apply btn bg-primary text-on-primary hover:opacity-95; box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+    .btn-primary { @apply btn bg-primary text-on-primary hover:opacity-95; box-shadow: 4px 4px 10px rgb(var(--shadow-btn)), -3px -3px 8px rgb(var(--shadow-light)); }
     .btn-secondary { @apply btn bg-surface text-on-surface border border-border hover:bg-surface-subtle neu-raised; }
     .btn-danger { @apply btn bg-expense text-on-expense hover:opacity-95; }
     .btn-icon { @apply inline-flex items-center justify-center w-[44px] h-[44px] rounded-md text-muted hover:bg-surface-subtle hover:text-on-surface transition; }

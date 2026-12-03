@@ -9,10 +9,13 @@ use App\Services\Ai\AiContextBuilder;
 use App\Services\Ai\AiInvalidResponseException;
 use App\Services\Ai\AiUnavailableException;
 use App\Services\Ai\AiUsageTracker;
+use App\Services\Ai\CategorySuggester;
 use App\Services\Ai\Contracts\AiProvider;
 use App\Services\Ai\Providers\JsonModelProvider;
+use App\Services\Ai\TransactionDraftParser;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Carbon;
 
 class AnswerChatMessage implements ShouldQueue
 {
@@ -31,9 +34,9 @@ class AnswerChatMessage implements ShouldQueue
 
     public function __construct(public int $assistantMessageId, public int $workspaceId, public ?int $usageId = null) {}
 
-    public function handle(AiProvider $ai, AiContextBuilder $context, AiUsageTracker $tracker): void
+    public function handle(AiProvider $ai, AiContextBuilder $context, AiUsageTracker $tracker, TransactionDraftParser $parser, CategorySuggester $suggester): void
     {
-        $this->inWorkspace($this->workspaceId, function () use ($ai, $context, $tracker) {
+        $this->inWorkspace($this->workspaceId, function () use ($ai, $context, $tracker, $parser, $suggester) {
             $reply = AiMessage::find($this->assistantMessageId);
             $usage = $this->usageId ? AiUsage::find($this->usageId) : null;
             if (! $reply || $reply->status !== 'pending') {
@@ -61,9 +64,31 @@ class AnswerChatMessage implements ShouldQueue
                 return;
             }
 
+            // "catat makan 25rb": susun draf langsung tanpa model (cepat & tidak mengarang nominal).
+            if ($question && $parser->looksLikeRecord((string) $question->content)) {
+                $this->replyWithDraft($reply, (string) $question->content, $parser, $suggester);
+                $tracker->complete($usage, 'ok', 'rule', 'draft', $started);
+
+                return;
+            }
+
+            // Potongan jawaban disimpan berkala (status tetap "pending") supaya halaman bisa menampilkannya bertahap.
+            $lastWrite = 0.0;
+            $onPartial = function (string $partial) use ($reply, &$lastWrite) {
+                if (microtime(true) - $lastWrite >= 0.4 && trim($partial) !== '') {
+                    $reply->forceFill(['content' => $partial])->save();
+                    $lastWrite = microtime(true);
+                }
+            };
+
             try {
-                $answer = $ai->chat($context->build(), $history, (string) $question?->content)['answer'];
-                $reply->forceFill(['content' => $answer, 'status' => 'done'])->save();
+                $result = $ai->chat($context->build(), $history, (string) $question?->content, $onPartial);
+                if (($result['jenis'] ?? null) === 'catat') {
+                    // Model hanya mengenali niatnya; nominal & isi draf tetap diambil parser dari kalimat user.
+                    $this->replyWithDraft($reply, (string) $question?->content, $parser, $suggester);
+                } else {
+                    $reply->forceFill(['content' => $result['answer'], 'status' => 'done'])->save();
+                }
                 $tracker->complete($usage, 'ok', $ai->name(), $ai->model(), $started);
             } catch (AiInvalidResponseException|AiUnavailableException $e) {
                 $reply->forceFill([
@@ -73,6 +98,41 @@ class AnswerChatMessage implements ShouldQueue
                 $tracker->complete($usage, $e instanceof AiInvalidResponseException ? 'invalid' : 'unavailable', $ai->name(), $ai->model(), $started);
             }
         });
+    }
+
+    /**
+     * Balas dengan DRAF transaksi. Tidak ada yang disimpan ke tabel transaksi: user membuka formulir
+     * yang sudah terisi, memeriksa, lalu menekan Simpan sendiri.
+     */
+    private function replyWithDraft(AiMessage $reply, string $text, TransactionDraftParser $parser, CategorySuggester $suggester): void
+    {
+        $draft = $parser->parse($text);
+        if ($draft === null) {
+            $reply->forceFill([
+                'content' => 'Berapa nominalnya? Tulis lengkap, misalnya: "catat makan siang 25rb" atau "catat gaji 4,5jt".',
+                'status' => 'done',
+            ])->save();
+
+            return;
+        }
+
+        $category = $suggester->suggest($draft['note'], $draft['type']);
+        $draft['category_id'] = $category['category_id'] ?? null;
+        $draft['category_name'] = $category['name'] ?? null;
+
+        $date = Carbon::parse($draft['transaction_date']);
+        $when = $date->isToday() ? 'hari ini' : ($date->isYesterday() ? 'kemarin' : $date->translatedFormat('d M Y'));
+        $summary = ($draft['type'] === 'income' ? 'Pemasukan ' : 'Pengeluaran ').rupiah($draft['amount'])
+            .' untuk "'.$draft['note'].'"'
+            .($draft['category_name'] ? ' (kategori '.$draft['category_name'].')' : '')
+            .($draft['wallet'] ? ' via '.$draft['wallet'] : '')
+            .', '.$when.'.';
+
+        $reply->forceFill([
+            'content' => "Draf siap: {$summary} Belum tersimpan. Buka formulir, periksa, lalu tekan Simpan.",
+            'status' => 'done',
+            'meta' => ['draft' => $draft],
+        ])->save();
     }
 
     /**

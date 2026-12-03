@@ -4,6 +4,9 @@
         <a href="{{ route('reports.export', ['month' => $r['month']->format('Y-m')]) }}" class="btn-secondary text-label-md">
             <x-icon name="download" class="text-[18px]" />Export CSV
         </a>
+        <a href="{{ route('reports.pdf', ['month' => $r['month']->format('Y-m')]) }}" class="btn-secondary text-label-md">
+            <x-icon name="picture_as_pdf" class="text-[18px]" />PDF
+        </a>
     </x-slot>
 
     <div class="max-w-4xl w-full mx-auto flex flex-col gap-lg">

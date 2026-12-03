@@ -46,7 +46,14 @@ class User extends Authenticatable implements MustVerifyEmail
             'trial_ends_at' => 'datetime',
             'lifetime_at' => 'datetime',
             'password' => 'hashed',
+            'reminder_enabled' => 'boolean',
+            'reminder_last_sent_on' => 'date',
         ];
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
     }
 
     protected static function booted(): void
