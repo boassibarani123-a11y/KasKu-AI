@@ -29,6 +29,10 @@
             <x-input-error :messages="$errors->get('password_confirmation')" />
         </div>
         <button type="submit" class="btn-primary w-full mt-xs">Daftar sekarang</button>
+        <p class="text-label-sm text-muted text-center">
+            Dengan mendaftar, kamu menyetujui <a href="{{ route('legal.terms') }}" class="text-primary hover:underline">Syarat Layanan</a>
+            dan <a href="{{ route('legal.privacy') }}" class="text-primary hover:underline">Kebijakan Privasi</a>.
+        </p>
     </form>
 
     <p class="text-label-sm text-on-primary-soft text-center bg-primary-soft px-md py-sm rounded-md">

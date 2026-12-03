@@ -11,6 +11,8 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     @include('partials.head', ['title' => $title ?? null])
+    <meta name="kasku-user" content="{{ auth()->id() }}">
+    <meta name="kasku-sync-url" content="{{ route('transactions.sync') }}">
 </head>
 <body class="min-h-screen">
 <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 btn-primary z-50">Lewati ke konten</a>
@@ -62,6 +64,7 @@
             <h1 class="lg:hidden text-headline-lg-mobile text-on-background">{{ $header ?? $title ?? '' }}</h1>
             <x-trial-banner />
             <x-flash />
+            <x-offline-status />
             {{ $slot }}
         </main>
     </div>

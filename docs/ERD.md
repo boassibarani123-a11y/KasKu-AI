@@ -70,6 +70,7 @@ erDiagram
         string wallet
         string note "nullable"
         string source "manual | import | scan | ai"
+        uuid client_ref "nullable, unik per workspace (sinkron offline PWA)"
         timestamps created_updated
     }
     BUDGETS {

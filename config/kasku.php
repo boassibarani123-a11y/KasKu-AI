@@ -23,6 +23,12 @@ return [
     ],
 
     // Pilihan dompet yang disarankan di form (user tetap boleh mengetik sendiri).
+    // Kontak dukungan untuk halaman legal (kosongkan = tampil placeholder).
+    'support_email' => env('SUPPORT_EMAIL'),
+
+    // Registrasi service worker PWA (matikan saat debugging aset).
+    'pwa' => (bool) env('PWA_ENABLED', true),
+
     'wallets' => ['Tunai', 'Rekening bank', 'GoPay', 'OVO', 'DANA', 'ShopeePay', 'Kartu kredit'],
 
     'transaction_sources' => ['manual', 'import', 'scan', 'ai'],

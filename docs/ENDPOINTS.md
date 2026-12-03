@@ -156,3 +156,14 @@ dibatasi `throttle:ai` (default 6/menit) dan kuota harian (default 20 aksi/user)
 
 Menyimpan hasil scan memakai `POST /transactions` dengan field tambahan `receipt_scan_id`.
 Detail arsitektur: [AI.md](AI.md).
+
+## Endpoint web publik & PWA (bukan bagian API kuliah)
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/` | Landing page + demo interaktif (100% di browser, tanpa API) |
+| GET | `/kebijakan-privasi`, `/syarat-layanan`, `/kebijakan-refund` | Halaman legal (DRAF, perlu ditinjau) |
+| GET | `/offline` | Fallback PWA; dilayani tanpa sesi/cookie karena di-precache |
+| POST | `/transactions/sync` | Sinkron transaksi yang dicatat offline (sesi login + CSRF, JSON). Wajib `client_ref` (UUID); idempotent: 201 baru, 200 jika sudah ada |
+
+Detail PWA: [PWA.md](PWA.md).

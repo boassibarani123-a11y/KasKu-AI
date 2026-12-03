@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Output build PWA (vite-plugin-pwa)
+/public/sw.js
+/public/sw.js.map
+/public/workbox-*.js

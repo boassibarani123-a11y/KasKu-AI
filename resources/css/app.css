@@ -43,3 +43,11 @@
     .badge { @apply inline-flex items-center px-sm py-xs rounded-full font-medium text-label-sm; }
     .amount { font-variant-numeric: tabular-nums; }
 }
+
+/* Halaman legal */
+@layer components {
+    .legal-prose h2 { @apply text-title-lg text-on-surface mb-sm; }
+    .legal-prose ul { @apply list-disc pl-xl flex flex-col gap-xs; }
+    .legal-prose p + p, .legal-prose ul + p, .legal-prose p + ul { @apply mt-sm; }
+    .legal-prose a { @apply text-primary underline; }
+}

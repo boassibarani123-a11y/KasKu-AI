@@ -23,7 +23,7 @@ class Transaction extends Model
 
     protected $fillable = [
         'workspace_id', 'user_id', 'category_id', 'categorized_by', 'type', 'amount',
-        'transaction_date', 'wallet', 'note', 'source',
+        'transaction_date', 'wallet', 'note', 'source', 'client_ref',
     ];
 
     protected function casts(): array

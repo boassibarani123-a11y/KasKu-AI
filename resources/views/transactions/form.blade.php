@@ -17,7 +17,8 @@
             </a>
         </header>
 
-        <form method="POST" action="{{ $editing ? route('transactions.update', $transaction) : route('transactions.store') }}" class="flex flex-col gap-md" novalidate>
+        <form method="POST" action="{{ $editing ? route('transactions.update', $transaction) : route('transactions.store') }}" class="flex flex-col gap-md" novalidate
+              @if (! $editing) @submit="queueIfOffline($event)" @endif>
             @csrf
             @if ($editing) @method('PUT') @endif
             <input type="hidden" name="type" :value="type">
@@ -96,6 +97,7 @@
                 </div>
             </div>
 
+            <p x-show="offlineMessage" x-cloak x-text="offlineMessage" class="rounded-md bg-primary-soft text-on-primary-soft text-label-md px-md py-sm" role="status"></p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm pt-sm">
                 @if ($editing)
                     <a href="{{ route('transactions.index') }}" class="btn-secondary">Batal</a>
@@ -119,6 +121,19 @@
                     amountDisplay: fmt(String(state.amount).replace(/\D/g, '')),
                     categories,
                     suggestion: null,
+                    offlineMessage: '',
+                    queueIfOffline(e) {
+                        if (navigator.onLine || !window.KasKuOffline) return;
+                        e.preventDefault();
+                        const f = new FormData(e.target);
+                        if (!String(f.get('amount') || '').replace(/\D/g, '')) { this.offlineMessage = 'Isi nominal dulu.'; return; }
+                        try {
+                            window.KasKuOffline.queueTransaction(Object.fromEntries(f.entries()));
+                            this.offlineMessage = 'Kamu offline. Transaksi disimpan di perangkat dan akan dikirim otomatis saat online.';
+                            this.amountDisplay = '';
+                            e.target.querySelector('#note').value = '';
+                        } catch (err) { this.offlineMessage = err.message; }
+                    },
                     async suggest(note) {
                         this.suggestion = null;
                         if (!note || note.trim().length < 2) return;

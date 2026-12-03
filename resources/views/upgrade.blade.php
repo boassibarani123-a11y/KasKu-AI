@@ -47,6 +47,11 @@
                     <p class="field-error text-center">Pembayaran belum dikonfigurasi (MIDTRANS_SERVER_KEY / MIDTRANS_CLIENT_KEY kosong).</p>
                 @endif
 
+                <p class="text-label-sm text-muted text-center">
+                    "Seumur hidup" = selama layanan beroperasi. Lihat <a href="{{ route('legal.terms') }}" class="text-primary hover:underline">Syarat Layanan</a>
+                    &amp; <a href="{{ route('legal.refund') }}" class="text-primary hover:underline">Kebijakan Refund</a>.
+                </p>
+
                 @if ($pendingOrder)
                     <a href="{{ route('payments.show', $pendingOrder) }}" class="text-label-md text-primary hover:underline text-center">
                         Lihat status pembayaran terakhir ({{ $pendingOrder->order_code }})

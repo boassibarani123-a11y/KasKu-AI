@@ -6,20 +6,38 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\OfflineSyncController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReceiptScanController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UpgradeController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::view('/', 'welcome')->name('home');
+
+// Halaman legal (draf, perlu ditinjau manusia) dan halaman offline PWA.
+Route::view('/kebijakan-privasi', 'legal.privacy')->name('legal.privacy');
+Route::view('/syarat-layanan', 'legal.terms')->name('legal.terms');
+Route::view('/kebijakan-refund', 'legal.refund')->name('legal.refund');
+// Tanpa sesi/cookie: halaman ini di-precache service worker, jadi tidak boleh membawa data sesi siapa pun.
+Route::view('/offline', 'offline', ['static' => true])->name('offline')->withoutMiddleware([
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    ValidateCsrfToken::class,
+    AddQueuedCookiesToResponse::class,
+    EncryptCookies::class,
+]);
 
 // Fitur utama: wajib login, email terverifikasi, dan punya akses (trial/lifetime).
 Route::middleware(['auth', 'verified', 'access'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::post('/transactions/sync', OfflineSyncController::class)->middleware('throttle:60,1')->name('transactions.sync');
     Route::resource('transactions', TransactionController::class)->except('show');
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
