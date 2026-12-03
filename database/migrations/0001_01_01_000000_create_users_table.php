@@ -16,7 +16,12 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('password')->nullable(); // null untuk akun yang hanya login via Google
+            $table->string('google_id')->nullable()->unique();
+            $table->string('avatar_url')->nullable();
+            $table->unsignedBigInteger('current_workspace_id')->nullable()->index();
+            $table->timestamp('trial_ends_at')->nullable();
+            $table->timestamp('lifetime_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

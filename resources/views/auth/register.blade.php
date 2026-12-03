@@ -1,4 +1,7 @@
 <x-guest-layout>
+    <p class="mb-4 text-sm text-gray-600">Daftar dulu untuk mulai trial gratis {{ config('billing.trial_days') }} hari. Akun email perlu diverifikasi sebelum trial dimulai.</p>
+    <x-google-button label="Daftar dengan Google" />
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
 

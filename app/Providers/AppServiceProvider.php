@@ -2,21 +2,17 @@
 
 namespace App\Providers;
 
+use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        // scoped: direset tiap request / tiap job queue.
+        $this->app->scoped(CurrentWorkspace::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         //

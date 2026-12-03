@@ -30,12 +30,15 @@
             <div class="mt-6">
                 <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
 
+                @if (auth()->user()->password === null)
+                    <p class="text-sm text-gray-600 mb-2">Akun Google: ketik <strong>HAPUS</strong> untuk mengonfirmasi.</p>
+                @endif
                 <x-text-input
                     id="password"
                     name="password"
-                    type="password"
+                    :type="auth()->user()->password === null ? 'text' : 'password'"
                     class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
+                    :placeholder="auth()->user()->password === null ? 'HAPUS' : __('Password')"
                 />
 
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
