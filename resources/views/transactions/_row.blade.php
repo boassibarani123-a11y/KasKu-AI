@@ -9,6 +9,9 @@
         <div class="min-w-0">
             <p class="text-title-md text-on-surface truncate">{{ $tx->note ?: ($tx->category?->name ?? ($income ? 'Pemasukan' : 'Pengeluaran')) }}</p>
             <p class="text-label-sm text-muted truncate">
+                @if (in_array($tx->categorized_by, ['ai', 'rule', 'fallback'], true))
+                    <span class="material-symbols-outlined text-[14px] align-[-2px] text-ai-accent" title="Kategori dipilih otomatis{{ $tx->categorized_by === 'ai' ? ' oleh AI' : '' }}" aria-label="Kategori otomatis">auto_awesome</span>
+                @endif
                 {{ $tx->category?->name ?? 'Tanpa kategori' }} · {{ $tx->wallet }}
                 @if ($showDate) · {{ $tx->transaction_date->translatedFormat('j M') }} @endif
                 @if ($tx->source !== 'manual') · <span class="uppercase">{{ $tx->source }}</span> @endif

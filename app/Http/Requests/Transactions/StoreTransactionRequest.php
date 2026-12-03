@@ -44,6 +44,14 @@ class StoreTransactionRequest extends FormRequest
             ],
             'wallet' => ['required', 'string', 'max:50'],
             'note' => ['nullable', 'string', 'max:255'],
+            // Transaksi dari hasil scan struk (setelah dikoreksi user).
+            'receipt_scan_id' => [
+                'nullable', 'integer',
+                Rule::exists('receipt_scans', 'id')
+                    ->where('workspace_id', $this->user()->current_workspace_id)
+                    ->where('status', 'done')
+                    ->whereNull('transaction_id'),
+            ],
         ];
     }
 

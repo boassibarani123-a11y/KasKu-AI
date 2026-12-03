@@ -9,7 +9,7 @@
 @endphp
 <x-app-layout :title="$editing ? 'Edit transaksi' : 'Catat transaksi'">
     <section class="card w-full md:max-w-lg mx-auto p-xl md:p-2xl flex flex-col gap-lg"
-             x-data="transactionForm(@js($state), @js($cats))">
+             x-data="transactionForm(@js($state), @js($cats), @js(route('ai.suggest-category')))">
         <header class="flex items-center justify-between gap-md">
             <h2 class="text-headline-md text-on-surface">{{ $editing ? 'Edit transaksi' : 'Catat transaksi' }}</h2>
             <a href="{{ route('transactions.index') }}" aria-label="Tutup" class="btn-icon border border-border">
@@ -49,7 +49,7 @@
             <div class="flex flex-col gap-xs">
                 <label for="note" class="field-label">Catatan atau nama tempat</label>
                 <input id="note" name="note" type="text" maxlength="255" value="{{ old('note', $transaction->note) }}"
-                       placeholder="Contoh: Warteg, Gojek, Indomaret..." class="field">
+                       placeholder="Contoh: Warteg, Gojek, Indomaret..." class="field" @blur="suggest($event.target.value)">
                 <x-input-error :messages="$errors->get('note')" />
             </div>
 
@@ -57,6 +57,11 @@
             <fieldset class="flex flex-col gap-xs">
                 <legend class="field-label mb-xs">Kategori</legend>
                 <input type="hidden" name="category_id" :value="categoryId">
+                <button type="button" x-show="suggestion && suggestion.category_id !== categoryId" x-cloak @click="categoryId = suggestion.category_id; suggestion = null"
+                        class="self-start inline-flex items-center gap-xs rounded-full bg-ai-surface border border-ai-border text-on-ai-surface text-label-md px-md py-xs">
+                    <x-icon name="auto_awesome" fill class="text-[16px] text-ai-accent" />
+                    <span>Saran: <strong x-text="suggestion?.name"></strong> — pakai</span>
+                </button>
                 <div class="flex flex-wrap gap-xs">
                     <template x-for="cat in filtered" :key="cat.id">
                         <button type="button" @click="categoryId = cat.id" :aria-pressed="categoryId === cat.id"
@@ -92,9 +97,13 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm pt-sm">
-                <button type="button" class="btn-secondary" disabled title="Tersedia di tahap AI">
-                    <x-icon name="document_scanner" class="text-[20px] text-primary" />Scan struk (segera)
-                </button>
+                @if ($editing)
+                    <a href="{{ route('transactions.index') }}" class="btn-secondary">Batal</a>
+                @else
+                    <a href="{{ route('scans.create') }}" class="btn-secondary">
+                        <x-icon name="document_scanner" class="text-[20px] text-primary" />Scan struk
+                    </a>
+                @endif
                 <button type="submit" class="btn-primary">{{ $editing ? 'Simpan perubahan' : 'Simpan' }}</button>
             </div>
         </form>
@@ -102,13 +111,26 @@
 
     @push('scripts')
         <script>
-            function transactionForm(state, categories) {
+            function transactionForm(state, categories, suggestUrl) {
                 const fmt = (v) => (v ? Number(v).toLocaleString('id-ID') : '');
                 return {
                     type: state.type,
                     categoryId: state.category_id,
                     amountDisplay: fmt(String(state.amount).replace(/\D/g, '')),
                     categories,
+                    suggestion: null,
+                    async suggest(note) {
+                        this.suggestion = null;
+                        if (!note || note.trim().length < 2) return;
+                        try {
+                            const res = await fetch(suggestUrl + '?' + new URLSearchParams({ note, type: this.type }), { headers: { Accept: 'application/json' } });
+                            if (!res.ok) return;
+                            const data = await res.json();
+                            if (!data.suggestion) return;
+                            if (!this.categoryId) { this.categoryId = data.suggestion.category_id; return; }
+                            this.suggestion = data.suggestion;
+                        } catch (e) {}
+                    },
                     get filtered() { return this.categories.filter((c) => c.type === this.type); },
                     setType(t) {
                         this.type = t;

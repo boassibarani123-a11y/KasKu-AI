@@ -29,16 +29,34 @@
         </div>
     </section>
 
-    {{-- Kartu AI (aktif di Tahap 4) --}}
-    <article class="bg-ai-surface border border-ai-border rounded-lg p-xl flex items-center justify-between gap-md">
-        <div class="flex items-center gap-md">
-            <x-icon name="auto_awesome" fill class="text-[22px] text-ai-accent shrink-0" />
-            <div class="flex flex-col gap-xs">
-                <h2 class="text-title-md text-on-ai-surface">Insight AI</h2>
-                <p class="text-body-md text-on-ai-surface">Ringkasan dan saran hemat dari AI akan muncul di sini. Fitur ini sedang disiapkan.</p>
+    {{-- Kartu insight: AI bila tersedia, selain itu ringkasan otomatis berbasis aturan --}}
+    @php($isAi = $insight['source'] === 'ai')
+    <article class="bg-ai-surface border border-ai-border rounded-lg p-xl flex flex-col sm:flex-row sm:items-start justify-between gap-md">
+        <div class="flex items-start gap-md min-w-0">
+            <x-icon name="auto_awesome" fill class="text-[22px] text-ai-accent shrink-0 mt-[2px]" />
+            <div class="flex flex-col gap-xs min-w-0">
+                <h2 class="text-title-md text-on-ai-surface flex items-center gap-xs">
+                    {{ $isAi ? 'Insight AI' : 'Ringkasan otomatis' }}
+                    @if ($insight['at'])<span class="text-label-sm font-normal opacity-80">· {{ $insight['at']->diffForHumans() }}</span>@endif
+                </h2>
+                <p class="text-body-md text-on-ai-surface">{{ $insight['content']['insight'] ?? '' }}</p>
+                @if (! empty($insight['content']['tips']))
+                    <ul class="list-disc pl-lg text-body-md text-on-ai-surface">
+                        @foreach ($insight['content']['tips'] as $tip)<li>{{ $tip }}</li>@endforeach
+                    </ul>
+                @endif
+                @if ($isAi)<p class="text-label-sm text-on-ai-surface opacity-80">Dibuat AI dari ringkasan angka, bukan saran keuangan profesional.</p>@endif
             </div>
         </div>
-        <a href="{{ route('assistant') }}" class="hidden sm:inline-flex btn bg-surface text-on-ai-surface border border-ai-border shrink-0">Tanya AI</a>
+        <div class="flex sm:flex-col gap-xs shrink-0">
+            @if ($aiEnabled)
+                <form method="POST" action="{{ route('ai.insight') }}">
+                    @csrf
+                    <button type="submit" class="btn bg-surface text-on-ai-surface border border-ai-border w-full">{{ $isAi ? 'Perbarui' : 'Buat insight AI' }}</button>
+                </form>
+            @endif
+            <a href="{{ route('assistant') }}" class="btn bg-surface text-on-ai-surface border border-ai-border">Tanya AI</a>
+        </div>
     </article>
 
     @foreach ($budgetAlerts as $alert)

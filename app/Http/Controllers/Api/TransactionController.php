@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\SaveTransaction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Transactions\FilterTransactionRequest;
 use App\Http\Requests\Transactions\StoreTransactionRequest;
@@ -29,12 +30,9 @@ class TransactionController extends Controller
         return TransactionResource::collection($transactions);
     }
 
-    public function store(StoreTransactionRequest $request): JsonResponse
+    public function store(StoreTransactionRequest $request, SaveTransaction $save): JsonResponse
     {
-        $transaction = Transaction::create($request->validated() + [
-            'user_id' => $request->user()->id,
-            'source' => 'manual',
-        ]);
+        $transaction = $save->create($request->user(), $request->validated());
 
         return (new TransactionResource($transaction->load('category')))
             ->additional(['message' => 'Transaksi berhasil dibuat.'])
@@ -49,9 +47,9 @@ class TransactionController extends Controller
         return new TransactionResource($transaction->load('category'));
     }
 
-    public function update(UpdateTransactionRequest $request, Transaction $transaction): TransactionResource
+    public function update(UpdateTransactionRequest $request, Transaction $transaction, SaveTransaction $save): TransactionResource
     {
-        $transaction->update($request->validated());
+        $save->update($transaction, $request->user(), $request->validated());
 
         return (new TransactionResource($transaction->fresh()->load('category')))
             ->additional(['message' => 'Transaksi berhasil diperbarui.']);

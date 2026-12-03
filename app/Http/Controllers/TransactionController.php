@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\SaveTransaction;
 use App\Http\Requests\Transactions\FilterTransactionRequest;
 use App\Http\Requests\Transactions\StoreTransactionRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
@@ -44,12 +45,9 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function store(StoreTransactionRequest $request): RedirectResponse
+    public function store(StoreTransactionRequest $request, SaveTransaction $save): RedirectResponse
     {
-        Transaction::create($request->validated() + [
-            'user_id' => $request->user()->id,
-            'source' => 'manual',
-        ]);
+        $save->create($request->user(), $request->validated());
 
         return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil dicatat.');
     }
@@ -64,9 +62,9 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function update(UpdateTransactionRequest $request, Transaction $transaction): RedirectResponse
+    public function update(UpdateTransactionRequest $request, Transaction $transaction, SaveTransaction $save): RedirectResponse
     {
-        $transaction->update($request->validated());
+        $save->update($transaction, $request->user(), $request->validated());
 
         return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
     }

@@ -17,6 +17,13 @@ erDiagram
     CATEGORIES ||--o{ BUDGETS : "dibatasi"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : "token API (Sanctum)"
     USERS ||--o{ ORDERS : "membeli lisensi"
+    USERS ||--o{ AI_USAGE : "memakai kuota AI"
+    WORKSPACES ||--o{ CATEGORY_CORRECTIONS : "belajar dari koreksi"
+    CATEGORIES ||--o{ CATEGORY_CORRECTIONS : "target koreksi"
+    WORKSPACES ||--o{ RECEIPT_SCANS : "punya"
+    RECEIPT_SCANS |o--o| TRANSACTIONS : "menjadi"
+    WORKSPACES ||--o{ AI_MESSAGES : "riwayat chat"
+    WORKSPACES ||--o{ AI_INSIGHTS : "insight bulanan"
 
     USERS {
         bigint id PK
@@ -56,6 +63,7 @@ erDiagram
         bigint workspace_id FK
         bigint user_id FK
         bigint category_id FK "nullable"
+        string categorized_by "user | rule | ai | fallback, nullable"
         string type "income | expense"
         bigint amount "rupiah"
         date transaction_date
@@ -82,6 +90,51 @@ erDiagram
         timestamp paid_at "nullable"
         json raw_payload "nullable"
     }
+    AI_USAGE {
+        bigint id PK
+        bigint workspace_id FK
+        bigint user_id FK
+        string action "categorize | receipt | insight | chat"
+        string status "queued | ok | invalid | unavailable"
+        string provider "nullable"
+        string model "nullable"
+        int duration_ms "nullable"
+        timestamps created_updated
+    }
+    CATEGORY_CORRECTIONS {
+        bigint id PK
+        bigint workspace_id FK
+        string type
+        string description_key "teks dinormalisasi"
+        bigint category_id FK
+        int hits
+    }
+    RECEIPT_SCANS {
+        bigint id PK
+        bigint workspace_id FK
+        bigint user_id FK
+        bigint transaction_id FK "nullable"
+        string status "pending | processing | done | failed"
+        string image_path "dihapus setelah disimpan"
+        text ocr_text "nullable"
+        json result "merchant, total, date"
+        string error "nullable"
+    }
+    AI_MESSAGES {
+        bigint id PK
+        bigint workspace_id FK
+        bigint user_id FK
+        string role "user | assistant"
+        text content "nullable saat pending"
+        string status "pending | done | failed"
+    }
+    AI_INSIGHTS {
+        bigint id PK
+        bigint workspace_id FK
+        date month
+        json content "insight, tips"
+        string source "ai | rule"
+    }
     PERSONAL_ACCESS_TOKENS {
         bigint id PK
         string tokenable_type
@@ -99,4 +152,6 @@ erDiagram
 - `categories.type` harus sama dengan `transactions.type` (divalidasi di FormRequest).
 - Menghapus kategori tidak menghapus transaksi (`category_id` menjadi NULL).
 - `orders` milik user (lisensi per akun), bukan data workspace; tidak memakai `workspace_id`.
-- Tabel `ai_usage` dan `category_corrections` menyusul di Tahap 4.
+- Tabel AI (Tahap 4): `ai_usage` (log + kuota harian per user), `category_corrections`
+  (koreksi kategori per workspace), `receipt_scans`, `ai_messages`, `ai_insights`. Semuanya
+  memakai `workspace_id` + global scope yang sama. Detail: [AI.md](AI.md).

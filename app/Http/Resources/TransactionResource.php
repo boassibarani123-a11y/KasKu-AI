@@ -24,6 +24,7 @@ class TransactionResource extends JsonResource
             'wallet' => $this->wallet,
             'note' => $this->note,
             'source' => $this->source,
+            'categorized_by' => $this->categorized_by,
             'category' => $this->whenLoaded('category', fn () => $this->category ? [
                 'id' => $this->category->id,
                 'name' => $this->category->name,

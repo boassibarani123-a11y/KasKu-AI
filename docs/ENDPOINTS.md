@@ -134,3 +134,25 @@ curl -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
 | POST | `/payments/midtrans/notification` | Webhook Midtrans (tanpa CSRF, wajib signature valid) |
 
 Detail alur dan setup sandbox: [MIDTRANS.md](MIDTRANS.md).
+
+## Endpoint web AI (sesi login, bukan bagian API kuliah)
+
+Semua butuh login + email terverifikasi + akses (trial/lifetime). Endpoint yang memakai model
+dibatasi `throttle:ai` (default 6/menit) dan kuota harian (default 20 aksi/user).
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/assistant` | Halaman chat asisten |
+| POST | `/assistant` | Kirim pertanyaan (JSON, 202; 429 kuota/rate limit; 503 AI mati) |
+| GET | `/assistant/messages?ids=1,2` | Polling status balasan |
+| DELETE | `/assistant` | Hapus riwayat chat workspace |
+| POST | `/ai/insight` | Buat insight AI bulan ini (via queue) |
+| GET | `/ai/suggest-category?note=&type=` | Saran kategori dari aturan/koreksi/cache (tanpa model) |
+| GET | `/scans/create` | Form unggah foto struk |
+| POST | `/scans` | Unggah struk (jpg/png/webp, maks 5 MB) |
+| GET | `/scans/{id}` | Hasil scan + form koreksi sebelum disimpan |
+| GET | `/scans/{id}/status` | Status JSON untuk polling |
+| GET | `/scans/{id}/image` | Gambar struk (hanya workspace pemilik) |
+
+Menyimpan hasil scan memakai `POST /transactions` dengan field tambahan `receipt_scan_id`.
+Detail arsitektur: [AI.md](AI.md).

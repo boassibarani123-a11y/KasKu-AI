@@ -22,7 +22,7 @@ class Transaction extends Model
     ];
 
     protected $fillable = [
-        'workspace_id', 'user_id', 'category_id', 'type', 'amount',
+        'workspace_id', 'user_id', 'category_id', 'categorized_by', 'type', 'amount',
         'transaction_date', 'wallet', 'note', 'source',
     ];
 
