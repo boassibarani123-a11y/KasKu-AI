@@ -1,31 +1,29 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-    </div>
-
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+<x-guest-layout title="Verifikasi email">
+    <div class="flex flex-col items-center text-center gap-lg">
+        <span class="w-14 h-14 rounded-full bg-primary-soft text-primary inline-flex items-center justify-center">
+            <x-icon name="mark_email_unread" class="text-[28px]" />
+        </span>
+        <div class="flex flex-col gap-xs">
+            <h1 class="text-headline-md text-on-surface">Verifikasi email kamu</h1>
+            <p class="text-body-md text-muted">
+                Kami sudah mengirim tautan verifikasi ke <strong class="text-on-surface">{{ auth()->user()->email }}</strong>.
+                Klik tautan tersebut untuk mengaktifkan akun dan memulai trial {{ config('billing.trial_days') }} hari.
+            </p>
         </div>
-    @endif
 
-    <div class="mt-4 flex items-center justify-between">
-        <form method="POST" action="{{ route('verification.send') }}">
-            @csrf
+        @if (session('status') == 'verification-link-sent')
+            <x-auth-session-status status="Tautan verifikasi baru sudah dikirim ke emailmu." class="w-full" />
+        @endif
 
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
-        </form>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('Log Out') }}
-            </button>
-        </form>
+        <div class="w-full flex flex-col gap-sm">
+            <form method="POST" action="{{ route('verification.send') }}">
+                @csrf
+                <button type="submit" class="btn-primary w-full">Kirim ulang email verifikasi</button>
+            </form>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="btn-secondary w-full">Keluar</button>
+            </form>
+        </div>
     </div>
 </x-guest-layout>

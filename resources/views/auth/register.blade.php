@@ -1,55 +1,40 @@
-<x-guest-layout>
-    <p class="mb-4 text-sm text-gray-600">Daftar dulu untuk mulai trial gratis {{ config('billing.trial_days') }} hari. Akun email perlu diverifikasi sebelum trial dimulai.</p>
+<x-guest-layout title="Daftar">
+    <header class="flex flex-col gap-xs">
+        <h1 class="text-headline-lg-mobile text-on-surface">Buat akun KasKu AI</h1>
+        <p class="text-body-md text-muted">Mulai rapikan catatan keuangan harianmu dengan tenang.</p>
+    </header>
+
     <x-google-button label="Daftar dengan Google" />
 
-    <form method="POST" action="{{ route('register') }}">
+    <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-md">
         @csrf
-
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        <div class="flex flex-col gap-xs">
+            <x-input-label for="name" value="Nama" />
+            <x-text-input id="name" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" placeholder="Nama panggilan" />
+            <x-input-error :messages="$errors->get('name')" />
         </div>
-
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="flex flex-col gap-xs">
+            <x-input-label for="email" value="Alamat email" />
+            <x-text-input id="email" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="nama@email.com" />
+            <x-input-error :messages="$errors->get('email')" />
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="flex flex-col gap-xs">
+            <x-input-label for="password" value="Kata sandi" />
+            <x-text-input id="password" type="password" name="password" required autocomplete="new-password" placeholder="Minimal 8 karakter" />
+            <x-input-error :messages="$errors->get('password')" />
         </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div class="flex flex-col gap-xs">
+            <x-input-label for="password_confirmation" value="Ulangi kata sandi" />
+            <x-text-input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" />
+            <x-input-error :messages="$errors->get('password_confirmation')" />
         </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn-primary w-full mt-xs">Daftar sekarang</button>
     </form>
+
+    <p class="text-label-sm text-on-primary-soft text-center bg-primary-soft px-md py-sm rounded-md">
+        Trial {{ config('billing.trial_days') }} hari dimulai setelah email terverifikasi. Tanpa kartu kredit.
+    </p>
+    <p class="text-body-md text-muted text-center">
+        Sudah punya akun? <a href="{{ route('login') }}" class="text-label-md text-primary hover:underline">Masuk di sini</a>
+    </p>
 </x-guest-layout>

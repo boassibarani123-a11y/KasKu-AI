@@ -1,3 +1,45 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html { -webkit-tap-highlight-color: transparent; }
+    body { @apply bg-background text-on-background font-sans antialiased; }
+    [x-cloak] { display: none !important; }
+    .material-symbols-outlined {
+        display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+        overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+        font-variation-settings: 'FILL' 0, 'wght' 400;
+    }
+    .icon-fill { font-variation-settings: 'FILL' 1, 'wght' 400; }
+}
+
+/* Komponen neumorphism sesuai design/ (Stitch). */
+@layer components {
+    .neu-raised { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7); }
+    .neu-inset { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent; }
+
+    .card { @apply bg-surface border border-border rounded-lg p-xl neu-raised; }
+    .card-flat { @apply bg-surface border border-border rounded-lg; }
+
+    .field-label { @apply font-semibold text-label-md text-on-surface; }
+    .field {
+        @apply min-h-[44px] w-full rounded-md border border-border bg-surface px-lg py-sm text-body-md text-on-surface
+               placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none neu-inset;
+    }
+    .field-error { @apply text-label-sm text-expense; }
+
+    .btn { @apply inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-md font-semibold text-label-lg
+                  transition duration-state-change ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
+                  disabled:opacity-60 disabled:cursor-not-allowed; }
+    .btn-primary { @apply btn bg-primary text-on-primary hover:opacity-95; box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+    .btn-secondary { @apply btn bg-surface text-on-surface border border-border hover:bg-surface-subtle neu-raised; }
+    .btn-danger { @apply btn bg-expense text-on-expense hover:opacity-95; }
+    .btn-icon { @apply inline-flex items-center justify-center w-[44px] h-[44px] rounded-md text-muted hover:bg-surface-subtle hover:text-on-surface transition; }
+
+    .chip { @apply inline-flex items-center gap-xs min-h-[44px] px-lg rounded-full bg-surface text-on-surface border border-border font-semibold text-label-md shrink-0 hover:bg-surface-subtle transition; }
+    .chip-active { @apply bg-primary-soft text-on-primary-soft border-primary/20 hover:bg-primary-soft; }
+
+    .badge { @apply inline-flex items-center px-sm py-xs rounded-full font-medium text-label-sm; }
+    .amount { font-variant-numeric: tabular-nums; }
+}

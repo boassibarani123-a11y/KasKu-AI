@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UpgradeController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,9 +14,15 @@ Route::get('/', function () {
 
 // Fitur utama: wajib login, email terverifikasi, dan punya akses (trial/lifetime).
 Route::middleware(['auth', 'verified', 'access'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::resource('transactions', TransactionController::class)->except('show');
+    Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::post('/budgets', [BudgetController::class, 'store'])->name('budgets.store');
+    Route::post('/budgets/copy', [BudgetController::class, 'copyPrevious'])->name('budgets.copy');
+    Route::delete('/budgets/{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
+    Route::view('/assistant', 'assistant')->name('assistant');
+    Route::view('/more', 'more')->name('more');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

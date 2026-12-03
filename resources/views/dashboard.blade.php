@@ -1,17 +1,110 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
+<x-app-layout title="Beranda">
+    {{-- Saldo + pemasukan/pengeluaran --}}
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-lg">
+        <article class="md:col-span-6 card flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between">
+                <span class="text-label-md text-muted">Total saldo</span>
+                <span class="text-label-sm text-muted">{{ $month->translatedFormat('F Y') }}</span>
+            </div>
+            <div>
+                <p class="text-metric-lg amount {{ $data['balance'] < 0 ? 'text-expense' : 'text-on-surface' }}">{{ rupiah($data['balance']) }}</p>
+                <p class="text-body-md text-muted mt-xs">{{ $data['wallets']->isEmpty() ? 'Belum ada transaksi' : $data['wallets']->join(', ', ', dan ') }}</p>
+            </div>
+        </article>
+        <div class="md:col-span-6 grid grid-cols-2 gap-lg">
+            <article class="card flex flex-col justify-between gap-sm">
+                <div class="flex items-center gap-xs text-on-income-soft">
+                    <x-icon name="south_west" class="text-[18px]" /><span class="text-label-md">Pemasukan</span>
                 </div>
+                <p class="text-metric-md text-on-income-soft amount">{{ rupiah($data['month_income']) }}</p>
+                <span class="text-label-sm text-muted">Bulan ini</span>
+            </article>
+            <article class="card flex flex-col justify-between gap-sm">
+                <div class="flex items-center gap-xs text-expense">
+                    <x-icon name="north_east" class="text-[18px]" /><span class="text-label-md">Pengeluaran</span>
+                </div>
+                <p class="text-metric-md text-expense amount">{{ rupiah($data['month_expense']) }}</p>
+                <span class="text-label-sm text-muted">Bulan ini</span>
+            </article>
+        </div>
+    </section>
+
+    {{-- Kartu AI (aktif di Tahap 4) --}}
+    <article class="bg-ai-surface border border-ai-border rounded-lg p-xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+            <x-icon name="auto_awesome" fill class="text-[22px] text-ai-accent shrink-0" />
+            <div class="flex flex-col gap-xs">
+                <h2 class="text-title-md text-on-ai-surface">Insight AI</h2>
+                <p class="text-body-md text-on-ai-surface">Ringkasan dan saran hemat dari AI akan muncul di sini. Fitur ini sedang disiapkan.</p>
             </div>
         </div>
-    </div>
+        <a href="{{ route('assistant') }}" class="hidden sm:inline-flex btn bg-surface text-on-ai-surface border border-ai-border shrink-0">Tanya AI</a>
+    </article>
+
+    @foreach ($budgetAlerts as $alert)
+        <a href="{{ route('budgets.index') }}" class="rounded-lg border border-expense/40 bg-expense-soft px-lg py-md flex items-center gap-sm text-label-md text-on-expense-soft">
+            <x-icon name="warning" class="text-[20px]" />
+            Anggaran {{ $alert['budget']->category->name }} sudah terpakai {{ $alert['percent'] }}%.
+        </a>
+    @endforeach
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+        {{-- Donut pengeluaran per kategori --}}
+        <article class="lg:col-span-5 card flex flex-col gap-lg">
+            <div class="flex items-center justify-between">
+                <h2 class="text-title-lg text-on-surface">Pengeluaran per kategori</h2>
+                <a href="{{ route('budgets.index') }}" class="text-label-md text-primary hover:underline">Anggaran</a>
+            </div>
+            @if (empty($data['segments']))
+                <p class="text-body-md text-muted">Belum ada pengeluaran bulan ini.</p>
+            @else
+                <div class="flex items-center gap-xl">
+                    <div class="relative w-32 h-32 shrink-0">
+                        <svg viewBox="0 0 36 36" class="w-32 h-32 -rotate-90" role="img" aria-label="Grafik pengeluaran per kategori">
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#D8DCE6" stroke-width="4.5"></circle>
+                            @foreach ($data['segments'] as $s)
+                                <circle cx="18" cy="18" r="14" fill="none" pathLength="100" stroke="{{ $s['color'] }}" stroke-width="4.5"
+                                        stroke-dasharray="{{ $s['percent'] }} 100" stroke-dashoffset="{{ $s['offset'] }}"></circle>
+                            @endforeach
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span class="text-label-sm text-muted">Total</span>
+                            <span class="text-label-lg text-on-surface amount">{{ \Illuminate\Support\Number::abbreviate($data['month_expense'], precision: 1) }}</span>
+                        </div>
+                    </div>
+                    <ul class="flex-1 flex flex-col gap-sm min-w-0">
+                        @foreach ($data['segments'] as $s)
+                            <li class="flex items-center justify-between gap-sm text-body-md">
+                                <span class="flex items-center gap-xs text-on-surface min-w-0">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $s['color'] }}"></span>
+                                    <span class="truncate">{{ $s['name'] }}</span>
+                                </span>
+                                <span class="text-label-md amount">{{ round($s['percent']) }}%</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </article>
+
+        {{-- Transaksi terbaru --}}
+        <article class="lg:col-span-7 card flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+                <h2 class="text-title-lg text-on-surface">Transaksi terbaru</h2>
+                <a href="{{ route('transactions.index') }}" class="text-label-md text-primary hover:underline">Lihat semua</a>
+            </div>
+            @if ($data['recent']->isEmpty())
+                <div class="flex flex-col items-start gap-md">
+                    <p class="text-body-md text-muted">Belum ada transaksi. Yuk catat yang pertama!</p>
+                    <a href="{{ route('transactions.create') }}" class="btn-primary">Catat transaksi</a>
+                </div>
+            @else
+                <div class="divide-y divide-border -mx-lg">
+                    @foreach ($data['recent'] as $tx)
+                        @include('transactions._row', ['tx' => $tx, 'actions' => false, 'showDate' => true])
+                    @endforeach
+                </div>
+            @endif
+        </article>
+    </section>
 </x-app-layout>
