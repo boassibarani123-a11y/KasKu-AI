@@ -15,9 +15,13 @@ class TesseractOcr implements OcrEngine
 
     public function extract(string $absolutePath): ?string
     {
-        $result = Process::timeout((int) config('ai.ocr.timeout'))->run([
-            config('ai.ocr.tesseract_path'), $absolutePath, 'stdout', '-l', config('ai.ocr.tesseract_lang'),
-        ]);
+        $command = [config('ai.ocr.tesseract_path'), $absolutePath, 'stdout', '-l', config('ai.ocr.tesseract_lang')];
+
+        if (filled($dir = config('ai.ocr.tessdata_dir'))) {
+            array_push($command, '--tessdata-dir', $dir);
+        }
+
+        $result = Process::timeout((int) config('ai.ocr.timeout'))->run($command);
 
         if (! $result->successful()) {
             Log::warning('Tesseract gagal', ['error' => mb_substr($result->errorOutput(), 0, 300)]);

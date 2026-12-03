@@ -22,7 +22,7 @@ class ProcessReceiptScan implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 120;
+    public int $timeout = 270; // OCR + 2 percobaan model, di bawah retry_after queue
 
     public function __construct(public int $scanId, public int $workspaceId, public ?int $usageId = null) {}
 
@@ -66,7 +66,13 @@ class ProcessReceiptScan implements ShouldQueue
                 }
             }
 
-            $data ??= $heuristics->parse($text);
+            // Parser regex deterministik (DD/MM/YYYY): tanggalnya diutamakan, dan mengisi field yang kosong dari model.
+            $parsed = $heuristics->parse($text);
+            $data = $data === null ? $parsed : array_merge($data, array_filter([
+                'merchant' => $data['merchant'] ?? $parsed['merchant'] ?? null,
+                'total' => $data['total'] ?? $parsed['total'] ?? null,
+                'date' => $parsed['date'] ?? $data['date'] ?? null,
+            ], fn ($v) => $v !== null));
             $suggestion = $suggester->suggest($data['merchant'] ?? null, 'expense');
 
             $scan->forceFill([

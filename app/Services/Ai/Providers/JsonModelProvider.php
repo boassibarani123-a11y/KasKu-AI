@@ -50,7 +50,7 @@ abstract class JsonModelProvider implements AiProvider
     {
         $result = $this->ask(
             'Tugas: rapikan hasil OCR struk belanja Indonesia. Skema: {"merchant": string|null, "total": integer|null '
-            .'(total akhir yang dibayar dalam rupiah, tanpa titik/koma), "date": string|null (format YYYY-MM-DD)}. '
+            .'(total akhir yang dibayar dalam rupiah, tanpa titik/koma), "date": string|null (format YYYY-MM-DD; tanggal di struk Indonesia ditulis hari/bulan/tahun, jadi 03/12/2026 = 2026-12-03)}. '
             .'Jika ragu, isi null. Jangan mengarang.',
             ['teks_ocr' => $ocrText],
             [
@@ -81,10 +81,11 @@ abstract class JsonModelProvider implements AiProvider
     public function summarize(array $aggregates): array
     {
         $result = $this->ask(
-            'Tugas: beri insight keuangan singkat, ramah, dan konkret dalam bahasa Indonesia berdasarkan ringkasan agregat '
-            .'(nominal dalam rupiah). Jangan menyebut data yang tidak ada. Skema: {"insight": string (maks 280 karakter), '
-            .'"tips": array berisi maks 3 string pendek}.',
-            ['ringkasan' => $aggregates],
+            'Tugas: beri insight keuangan singkat, ramah, dan konkret dalam bahasa Indonesia dengan sapaan "kamu", HANYA '
+            .'memakai kalimat dari "fakta" (sudah dihitung dan pasti benar). Salin angka dan kata naik/turun/boros/hemat '
+            .'persis seperti di fakta, jangan menghitung atau menyimpulkan sendiri, jangan menyebut data yang tidak ada. '
+            .'Skema: {"insight": string (maks 280 karakter), "tips": array berisi maks 3 string pendek}.',
+            ['fakta' => $aggregates['fakta'] ?? $aggregates],
             [
                 'insight' => ['required', 'string', 'max:400'],
                 'tips' => ['present', 'array', 'max:3'],
@@ -97,24 +98,80 @@ abstract class JsonModelProvider implements AiProvider
 
     public function chat(array $aggregates, array $history, string $question): array
     {
+        // Riwayat dikirim sebagai giliran chat asli (lebih alami untuk model). Giliran user tetap dibungkus <data>,
+        // giliran asisten ditulis ulang dalam format JSON yang sama supaya model konsisten membalas JSON.
+        $prior = [];
+        foreach ($history as $turn) {
+            $prior[] = $turn['role'] === 'user'
+                ? ['role' => 'user', 'content' => $this->dataBlock(['pertanyaan' => $turn['content']])]
+                : ['role' => 'assistant', 'content' => json_encode(['jenis' => 'keuangan', 'answer' => $turn['content']], JSON_UNESCAPED_UNICODE)];
+        }
+
         $result = $this->ask(
-            'Tugas: jawab pertanyaan pengguna tentang keuangannya HANYA berdasarkan "ringkasan" (agregat bulan ini & lalu, '
-            .'nominal rupiah). Jika data tidak cukup, katakan terus terang. Jangan memberi saran investasi spesifik. '
-            .'Gunakan bahasa Indonesia santai dan sopan, maks 5 kalimat. Skema: {"answer": string}.',
-            ['ringkasan' => $aggregates, 'riwayat' => $history, 'pertanyaan' => $question],
-            ['answer' => ['required', 'string', 'max:1500']],
+            'Peran: kamu asisten keuangan pribadi di aplikasi KasKu AI, seperti teman yang paham keuangan. '
+            .'Jawab pesan TERBARU pengguna ("pertanyaan" di pesan terakhir). Pesan sebelumnya hanya konteks percakapan; '
+            .'jawabanmu yang lama bisa saja keliru, jadi untuk angka SELALU pakai "fakta" di pesan terakhir. '
+            .'Isi "jenis": '
+            .'"sapaan" = hanya sapaan/basa-basi/terima kasih; '
+            .'"bantuan" = bertanya kamu bisa apa / cara memakai asisten; '
+            .'"keuangan" = tentang uang, pengeluaran, pemasukan, boros/hemat, anggaran, tabungan, kategori, transaksi, '
+            .'atau tips mengatur keuangan; '
+            .'"lain" = di luar itu (puisi, cerita, PR, kode, berita, dll). '
+            .'Untuk "keuangan": (a) bila menyangkut data pengguna, pakai HANYA "fakta" (sudah dihitung server dan pasti benar), '
+            .'salin angka dan kata naik/turun/boros/hemat persis, jangan menghitung sendiri, dan jika pengguna salah sangka '
+            .'(mis. merasa boros padahal fakta bilang hemat) luruskan dengan sopan; (b) boleh menambah 1-2 tips umum yang '
+            .'praktis dan relevan (mis. buat anggaran, catat jajan kecil, bandingkan harga), tanpa saran investasi spesifik. '
+            .'Jangan menyebut kata "fakta" atau "data JSON" ke pengguna. '
+            .'Bahasa Indonesia santai, hangat, dan sopan dengan sapaan "kamu", 2-5 kalimat. '
+            .'Skema: {"jenis": "sapaan"|"bantuan"|"keuangan"|"lain", "answer": string}.',
+            [
+                'fakta' => $aggregates['fakta'] ?? $aggregates,
+                'pertanyaan' => $question,
+            ],
+            [
+                'jenis' => ['nullable', 'string', Rule::in(['sapaan', 'bantuan', 'keuangan', 'lain'])],
+                'answer' => ['required', 'string', 'max:1500'],
+            ],
+            function (array $json) {
+                if (isset($json['jenis']) && is_string($json['jenis'])) {
+                    $json['jenis'] = strtolower(trim($json['jenis']));
+                }
+
+                return $json;
+            },
+            $prior,
         );
 
-        return ['answer' => $result['answer']];
+        // Sapaan, pertanyaan kemampuan, dan topik di luar keuangan dibalas teks server (model kecil cenderung mengarang).
+        return ['answer' => match ($result['jenis'] ?? null) {
+            'sapaan' => self::GREETING_REPLY,
+            'bantuan' => self::HELP_REPLY,
+            'lain' => self::OFF_TOPIC_REPLY,
+            default => $result['answer'],
+        }];
     }
+
+    public const GREETING_REPLY = 'Halo! Aku asisten keuangan KasKu AI. Kamu bisa tanya misalnya "Bulan ini boros nggak?", '
+        .'"Kategori mana yang paling naik?", atau "Apakah anggaranku aman?".';
+
+    public const HELP_REPLY = "Aku bisa bantu kamu memahami keuanganmu di KasKu AI, misalnya:\n"
+        ."• Bilang apakah bulan ini kamu lebih boros atau lebih hemat dari bulan lalu.\n"
+        ."• Menunjukkan kategori pengeluaran terbesar dan yang paling naik.\n"
+        ."• Mengecek apakah anggaranmu masih aman.\n"
+        ."• Memberi tips sederhana untuk berhemat dan mengatur anggaran.\n"
+        .'Aku hanya melihat ringkasan angka per kategori (bukan catatan atau identitasmu), dan tidak bisa mengubah data. '
+        .'Untuk mencatat transaksi, pakai tombol "Catat transaksi" atau scan struk.';
+
+    public const OFF_TOPIC_REPLY = 'Maaf, aku hanya bisa membantu soal keuanganmu di KasKu AI, seperti pengeluaran, '
+        .'pemasukan, kategori, dan anggaran. Coba tanya misalnya "Bulan ini paling boros di mana?".';
 
     /**
      * @param  array<string, array<int, mixed>>  $rules
      */
-    protected function ask(string $task, array $data, array $rules, ?callable $normalize = null): array
+    protected function ask(string $task, array $data, array $rules, ?callable $normalize = null, array $prior = []): array
     {
         $system = self::GUARD."\n\n".$task;
-        $messages = [['role' => 'user', 'content' => $this->dataBlock($data)]];
+        $messages = [...$prior, ['role' => 'user', 'content' => $this->dataBlock($data)]];
 
         for ($attempt = 1; $attempt <= 2; $attempt++) {
             $raw = $this->send($system, $messages);

@@ -81,8 +81,8 @@
         </a>
         @if ($i === 1)
             <div class="flex items-center justify-center">
-                <a href="{{ route('transactions.create') }}" aria-label="Tambah transaksi" class="w-12 h-12 rounded-full bg-primary text-on-primary inline-flex items-center justify-center">
-                    <x-icon name="add" class="text-[24px]" />
+                <a href="{{ route('scans.create') }}" aria-label="Scan struk" title="Scan struk" class="w-12 h-12 rounded-full bg-primary text-on-primary inline-flex items-center justify-center">
+                    <x-icon name="document_scanner" class="text-[24px]" />
                 </a>
             </div>
         @endif

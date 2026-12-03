@@ -31,6 +31,8 @@ return [
         'driver' => env('OCR_DRIVER', 'none'),
         'tesseract_path' => env('TESSERACT_PATH', 'tesseract'),
         'tesseract_lang' => env('TESSERACT_LANG', 'ind+eng'),
+        // Folder *.traineddata opsional (mis. bila folder bawaan butuh admin untuk ditambah bahasa).
+        'tessdata_dir' => env('TESSDATA_DIR'),
         'http_url' => env('OCR_HTTP_URL'), // POST multipart "image", balas {"text": "..."}
         'timeout' => (int) env('OCR_TIMEOUT', 40),
     ],

@@ -169,3 +169,10 @@ test('sinkron offline butuh login dan akses aktif', function () {
 
     expect(Transaction::withoutGlobalScopes()->count())->toBe(0);
 });
+
+test('tombol tengah navigasi bawah membuka scan struk dengan ikon scanner', function () {
+    $this->actingAs(User::factory()->create())->get('/dashboard')
+        ->assertOk()
+        ->assertSee('href="'.route('scans.create').'" aria-label="Scan struk"', false)
+        ->assertSee('document_scanner');
+});

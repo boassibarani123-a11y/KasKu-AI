@@ -20,7 +20,7 @@ class GenerateInsight implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 90;
+    public int $timeout = 240; // 2 percobaan model x AI_TIMEOUT, di bawah retry_after queue
 
     public function __construct(public int $workspaceId, public ?int $usageId = null) {}
 

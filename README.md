@@ -60,7 +60,7 @@ Buka http://localhost:8000.
 Fitur AI dan pemeliharaan berjalan di belakang layar:
 
 ```bash
-php artisan queue:work --tries=1 --timeout=120
+php artisan queue:work --tries=1 --timeout=300
 php artisan schedule:work     # lokal; di server pakai cron (lihat docs/DEPLOY.md)
 ```
 
@@ -102,6 +102,9 @@ Opsional Claude: `AI_DRIVER=claude`, `ANTHROPIC_API_KEY=...`. Matikan AI: `AI_DR
 
 Scan struk butuh OCR terpisah: pasang [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) (bahasa `ind`), lalu
 `OCR_DRIVER=tesseract` (atau `OCR_DRIVER=http` + `OCR_HTTP_URL` untuk layanan OCR sendiri seperti PaddleOCR).
+Di Windows isi `TESSERACT_PATH="C:/Program Files/Tesseract-OCR/tesseract.exe"`. Kalau file bahasa `ind.traineddata`
+tidak bisa ditaruh di folder bawaan (butuh admin), simpan di folder lain (mis. `%LOCALAPPDATA%\tessdata`, sertakan juga
+`eng.traineddata`) lalu isi `TESSDATA_DIR` dengan folder itu. Unduh dari https://github.com/tesseract-ocr/tessdata_best.
 
 ### Lain-lain
 

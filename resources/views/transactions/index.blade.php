@@ -1,6 +1,6 @@
 <x-app-layout title="Transaksi">
     <x-slot name="actions">
-        <a href="{{ route('transactions.create') }}" class="btn-primary hidden sm:inline-flex"><x-icon name="add" class="text-[20px]" />Catat transaksi</a>
+        <a href="{{ route('transactions.create') }}" class="btn-primary" aria-label="Catat transaksi"><x-icon name="add" class="text-[20px]" /><span class="hidden sm:inline">Catat transaksi</span></a>
     </x-slot>
 
     {{-- Pencarian & filter (GET, ikut pagination) --}}

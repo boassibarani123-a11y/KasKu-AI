@@ -9,16 +9,19 @@ use App\Models\CategoryCorrection;
 use App\Models\ReceiptScan;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Ai\AiContextBuilder;
 use App\Services\Ai\AiInvalidResponseException;
 use App\Services\Ai\AiUsageTracker;
 use App\Services\Ai\CategorySuggester;
 use App\Services\Ai\Contracts\AiProvider;
 use App\Services\Ai\Ocr\OcrEngine;
 use App\Services\Ai\Providers\ClaudeProvider;
+use App\Services\Ai\Providers\JsonModelProvider;
 use App\Services\Ai\Providers\OllamaProvider;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
@@ -281,6 +284,84 @@ test('rate limit per menit untuk endpoint AI', function () {
 
 /* ---------- Chat ---------- */
 
+test('sapaan dijawab langsung tanpa memanggil model', function () {
+    useOllama();
+    Http::fake();
+    $response = $this->actingAs(User::factory()->create())->postJson('/assistant', ['question' => 'hallo'])->assertStatus(202);
+
+    $this->getJson('/assistant/messages?ids='.$response->json('messages.1.id'))
+        ->assertJsonPath('messages.0.status', 'done')
+        ->assertJsonPath('messages.0.content', JsonModelProvider::GREETING_REPLY);
+    Http::assertNothingSent();
+});
+
+test('pertanyaan lama yang gagal dijawab tidak masuk riwayat, dan model diminta menjawab pertanyaan terbaru', function () {
+    useOllama();
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Http::fake(['ollama.test/*' => Http::response('down', 500)]);
+    $this->postJson('/assistant', ['question' => 'Apakah anggaranku aman?'])->assertStatus(202);
+
+    Http::fake(['ollama.test/*' => Http::response(ollamaReply('{"jenis":"keuangan","answer":"Kategori terbesarmu Makan & minum."}'))]);
+    $this->postJson('/assistant', ['question' => 'Kategori terbesar apa?'])->assertStatus(202);
+
+    Http::assertSent(function (Request $r) {
+        $body = json_encode($r->data(), JSON_UNESCAPED_UNICODE);
+
+        return str_contains($body, 'Kategori terbesar apa?') && ! str_contains($body, 'Apakah anggaranku aman?') && str_contains($body, 'fakta');
+    });
+});
+
+test('pertanyaan "bisa apa" dijawab daftar kemampuan tanpa memanggil model', function () {
+    useOllama();
+    Http::fake();
+    $response = $this->actingAs(User::factory()->create())->postJson('/assistant', ['question' => 'apa aja yg bisa kamu lakukan?'])->assertStatus(202);
+
+    $this->getJson('/assistant/messages?ids='.$response->json('messages.1.id'))
+        ->assertJsonPath('messages.0.content', JsonModelProvider::HELP_REPLY);
+    Http::assertNothingSent();
+});
+
+test('riwayat dikirim sebagai giliran chat dan pertanyaan terbaru ada di pesan terakhir', function () {
+    useOllama();
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    Http::fake(['ollama.test/*' => Http::response(ollamaReply('{"jenis":"keuangan","answer":"Jawaban pertama."}'))]);
+    $this->postJson('/assistant', ['question' => 'Pengeluaran terbesarku?'])->assertStatus(202);
+    $this->postJson('/assistant', ['question' => 'Kalau pemasukanku?'])->assertStatus(202);
+
+    $last = Http::recorded()->last()[0]->data()['messages'];
+    expect(collect($last)->pluck('role')->all())->toBe(['system', 'user', 'assistant', 'user'])
+        ->and($last[1]['content'])->toContain('Pengeluaran terbesarku?')->toContain('<data>')
+        ->and($last[3]['content'])->toContain('Kalau pemasukanku?')->toContain('fakta');
+});
+
+test('topik di luar keuangan dibalas penolakan dari server', function () {
+    useOllama();
+    Http::fake(['ollama.test/*' => Http::response(ollamaReply('{"jenis":"lain","answer":"Kucing berbulu hitam..."}'))]);
+    $response = $this->actingAs(User::factory()->create())->postJson('/assistant', ['question' => 'Buatkan puisi kucing'])->assertStatus(202);
+
+    $this->getJson('/assistant/messages?ids='.$response->json('messages.1.id'))
+        ->assertJsonPath('messages.0.content', JsonModelProvider::OFF_TOPIC_REPLY);
+});
+
+test('fakta dihitung di PHP: belum ada anggaran dan arah naik/turun per kategori benar', function () {
+    $this->travelTo(Carbon::parse('2026-12-10'));
+    $user = User::factory()->create();
+    $cat = aiCat($user, 'Makan & minum');
+    Transaction::factory()->forUser($user)->create(['type' => 'expense', 'amount' => 900000, 'category_id' => $cat->id, 'transaction_date' => '2026-11-15']);
+    Transaction::factory()->forUser($user)->create(['type' => 'expense', 'amount' => 100000, 'category_id' => $cat->id, 'transaction_date' => '2026-12-05']);
+
+    $facts = app(CurrentWorkspace::class)->runAs($user->current_workspace_id, fn () => app(AiContextBuilder::class)->build()['fakta']);
+    $text = implode("\n", $facts);
+
+    expect($text)->toContain('BELUM membuat anggaran')
+        ->toContain('Tidak ada kategori yang naik')
+        ->toContain('Kategori yang TURUN')
+        ->toContain('LEBIH HEMAT');
+});
+
 test('chat menjawab dari ringkasan agregat tanpa catatan pribadi', function () {
     useOllama();
     Http::fake(['ollama.test/*' => Http::response(ollamaReply('{"answer":"Pengeluaran terbesarmu di Makan & minum."}'))]);
@@ -375,6 +456,21 @@ test('scan struk: OCR + AI menghasilkan draf yang wajib dikoreksi lalu disimpan'
     // Scan yang sudah dipakai tidak bisa dipakai lagi.
     $this->post('/transactions', ['receipt_scan_id' => $scan->id, 'type' => 'expense', 'amount' => '1', 'transaction_date' => '2026-12-01', 'wallet' => 'Tunai'])
         ->assertSessionHasErrors('receipt_scan_id');
+});
+
+test('scan struk: tanggal DD/MM dari parser mengalahkan tanggal model yang tertukar bulan-hari', function () {
+    useOllama();
+    Storage::fake('local');
+    app()->instance(OcrEngine::class, new FakeOcr("INDOMARET KAMPUS\n03/12/2026 14:22\nTOTAL 30.000"));
+    Http::fake(['ollama.test/*' => Http::response(ollamaReply('{"merchant":"INDOMARET KAMPUS","total":30000,"date":"2026-03-12"}'))]);
+
+    $this->actingAs(User::factory()->create())->post('/scans', ['receipt' => UploadedFile::fake()->image('s.jpg', 500, 800)]);
+    $scan = ReceiptScan::withoutGlobalScopes()->firstOrFail();
+
+    expect($scan->result['source'])->toBe('ai')
+        ->and($scan->result['date'])->toBe('2026-12-03')
+        ->and($scan->result['total'])->toBe(30000)
+        ->and($scan->result['merchant'])->toBe('INDOMARET KAMPUS');
 });
 
 test('scan struk tetap jalan tanpa AI memakai parser cadangan', function () {
