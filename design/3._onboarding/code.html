@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siapkan Workspace — KasKu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#EEF1F6',
+        'on-background': '#181A20',
+        'surface': '#EEF1F6',
+        'on-surface': '#181A20',
+        'surface-subtle': '#E3E7F0',
+        'on-surface-subtle': '#464B5B',
+        'muted': '#565C6E',
+        'border': '#D8DCE6',
+        'primary': '#6D5BD0',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E4E0FA',
+        'on-primary-soft': '#43319E',
+        'ai-accent': '#F59E0B',
+        'on-ai-accent': '#181A20',
+        'ai-surface': '#FFFBEB',
+        'on-ai-surface': '#78350F',
+        'ai-border': '#FDE68A',
+        'expense': '#C62828',
+        'on-expense': '#FFFFFF',
+        'expense-soft': '#FEF2F2',
+        'on-expense-soft': '#991B1B',
+        'income': '#0D9488',
+        'on-income': '#1D1D1D',
+        'income-soft': '#CCFBF1',
+        'on-income-soft': '#115E59',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .bg-surface.rounded-lg, .bg-surface.rounded-xl, .bg-surface.rounded-md, nav.fixed { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7) !important; }
+    input, select, .bg-surface-subtle { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent !important; }
+    .bg-primary { box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <main class="min-h-[884px] flex flex-col justify-between max-w-lg mx-auto px-lg py-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Step Progress -->
+    <header class="flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <span class="font-label text-label-md text-primary" id="step-label">Langkah 1 dari 3</span>
+        <a href="../dashboard/Dashboard.html" class="font-label text-label-md text-muted hover:text-on-surface min-h-[44px] inline-flex items-center">Lewati</a>
+      </div>
+      <div class="grid grid-cols-3 gap-sm">
+        <div id="bar-1" class="h-1.5 rounded-full bg-primary"></div>
+        <div id="bar-2" class="h-1.5 rounded-full bg-border"></div>
+        <div id="bar-3" class="h-1.5 rounded-full bg-border"></div>
+      </div>
+    </header>
+
+    <!-- Step 1: Workspace Name -->
+    <section id="step-1" class="bg-surface border border-border rounded-lg p-2xl flex flex-col gap-xl my-auto">
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-lg-mobile text-on-surface">Beri nama catatan keuanganmu</h1>
+        <p class="font-body text-body-md text-muted">Nama ini muncul di bagian atas beranda agar mudah dikenali.</p>
+      </div>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md text-on-surface">Nama workspace</span>
+        <input type="text" value="Keuangan Raka" class="min-h-[44px] w-full rounded-md border border-border bg-surface px-lg py-sm font-body text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+      </label>
+      <div class="flex flex-wrap gap-sm">
+        <button type="button" class="min-h-[44px] px-md rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Keuangan Pribadi</button>
+        <button type="button" class="min-h-[44px] px-md rounded-full bg-surface-subtle text-on-surface font-label text-label-sm border border-border">Anak Kos</button>
+        <button type="button" class="min-h-[44px] px-md rounded-full bg-surface-subtle text-on-surface font-label text-label-sm border border-border">Tabungan Nikah</button>
+      </div>
+      <button type="button" onclick="goStep(2)" class="min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+        Lanjut ke kategori
+      </button>
+    </section>
+
+    <!-- Step 2: Starting Categories -->
+    <section id="step-2" class="hidden bg-surface border border-border rounded-lg p-2xl flex-col gap-xl my-auto">
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-lg-mobile text-on-surface">Pilih kategori awal</h1>
+        <p class="font-body text-body-md text-muted">Centang kategori yang paling sering kamu pakai sehari-hari.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-sm">
+        <button type="button" aria-pressed="true" class="min-h-[44px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft border border-primary/30 font-label text-label-md flex items-center gap-sm text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restaurant</span>
+          <span>Makan &amp; Minum</span>
+        </button>
+        <button type="button" aria-pressed="true" class="min-h-[44px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft border border-primary/30 font-label text-label-md flex items-center gap-sm text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions_bike</span>
+          <span>Transportasi</span>
+        </button>
+        <button type="button" aria-pressed="true" class="min-h-[44px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft border border-primary/30 font-label text-label-md flex items-center gap-sm text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+          <span>Kos &amp; Tagihan</span>
+        </button>
+        <button type="button" aria-pressed="true" class="min-h-[44px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft border border-primary/30 font-label text-label-md flex items-center gap-sm text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+          <span>Belanja Harian</span>
+        </button>
+        <button type="button" aria-pressed="false" class="min-h-[44px] px-md py-sm rounded-md bg-surface text-on-surface border border-border font-label text-label-md flex items-center gap-sm text-left">
+          <span class="material-symbols-outlined text-[18px] text-muted" aria-hidden="true">school</span>
+          <span>Kuliah / UKT</span>
+        </button>
+        <button type="button" aria-pressed="true" class="min-h-[44px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft border border-primary/30 font-label text-label-md flex items-center gap-sm text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">movie</span>
+          <span>Hiburan</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-sm">
+        <button type="button" onclick="goStep(1)" class="min-h-[44px] rounded-md bg-surface text-on-surface border border-border font-label text-label-lg">Kembali</button>
+        <button type="button" onclick="goStep(3)" class="min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg">Lanjut</button>
+      </div>
+    </section>
+
+    <!-- Step 3: Monthly Budget -->
+    <section id="step-3" class="hidden bg-surface border border-border rounded-lg p-2xl flex-col gap-xl my-auto">
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-lg-mobile text-on-surface">Target pengeluaran bulanan</h1>
+        <p class="font-body text-body-md text-muted">Kami akan memberi tahu kalau pengeluaranmu mulai mendekati batas ini.</p>
+      </div>
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md text-on-surface">Anggaran per bulan</span>
+        <div class="relative flex items-center">
+          <span class="absolute left-lg font-metric text-title-md text-muted">Rp</span>
+          <input type="text" value="4.000.000" inputmode="numeric" class="min-h-[52px] w-full rounded-md border border-border bg-surface pl-[48px] pr-lg py-sm font-metric text-metric-md text-on-surface tabular-nums focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </div>
+      </label>
+      <div class="bg-ai-surface border border-ai-border rounded-md p-md flex items-start gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-ai-accent shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+        <p class="font-body text-body-md text-on-ai-surface">Saran AI: Untuk anak kos di kota besar, batas aman makan &amp; transport biasanya sekitar 45% dari total anggaran.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-sm">
+        <button type="button" onclick="goStep(2)" class="min-h-[44px] rounded-md bg-surface text-on-surface border border-border font-label text-label-lg">Kembali</button>
+        <a href="../dashboard/Dashboard.html" class="inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg">Mulai pakai</a>
+      </div>
+    </section>
+
+    <footer class="text-center font-label text-label-sm text-muted">
+      Trial gratis 3 hari aktif setelah selesai
+    </footer>
+  </main>
+
+  <script>
+    function goStep(step) {
+      [1, 2, 3].forEach(function(i) {
+        const el = document.getElementById('step-' + i);
+        const bar = document.getElementById('bar-' + i);
+        if (i === step) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+        if (i <= step) {
+          bar.classList.add('bg-primary');
+          bar.classList.remove('bg-border');
+        } else {
+          bar.classList.remove('bg-primary');
+          bar.classList.add('bg-border');
+        }
+      });
+      document.getElementById('step-label').textContent = 'Langkah ' + step + ' dari 3';
+    }
+  </script>
+
+
+</body></html>

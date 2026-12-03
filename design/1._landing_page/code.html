@@ -1,0 +1,437 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KasKu AI — Tahu ke mana uangmu pergi, tanpa ribet.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#EEF1F6',
+        'on-background': '#181A20',
+        'surface': '#EEF1F6',
+        'on-surface': '#181A20',
+        'surface-subtle': '#E3E7F0',
+        'on-surface-subtle': '#464B5B',
+        'muted': '#565C6E',
+        'border': '#D8DCE6',
+        'primary': '#6D5BD0',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E4E0FA',
+        'on-primary-soft': '#43319E',
+        'ai-accent': '#F59E0B',
+        'on-ai-accent': '#181A20',
+        'ai-surface': '#FFFBEB',
+        'on-ai-surface': '#78350F',
+        'ai-border': '#FDE68A',
+        'expense': '#C62828',
+        'on-expense': '#FFFFFF',
+        'expense-soft': '#FEF2F2',
+        'on-expense-soft': '#991B1B',
+        'income': '#0D9488',
+        'on-income': '#1D1D1D',
+        'income-soft': '#CCFBF1',
+        'on-income-soft': '#115E59',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .bg-surface.rounded-lg, .bg-surface.rounded-xl, .bg-surface.rounded-md, nav.fixed { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7) !important; }
+    input, select, .bg-surface-subtle { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent !important; }
+    .bg-primary { box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Nav -->
+    <header class="sticky top-0 z-30 bg-background/95 border-b border-border">
+      <div class="max-w-5xl mx-auto px-lg py-md flex items-center justify-between gap-md">
+        <a href="#" class="inline-flex items-center gap-sm min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="w-9 h-9 rounded-md bg-primary text-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+          </span>
+          <span class="font-headline text-title-lg text-on-background">KasKu AI</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-2xl">
+          <a href="#fitur" class="font-label text-label-lg text-muted hover:text-on-background min-h-[44px] inline-flex items-center">Fitur</a>
+          <a href="#cara-kerja" class="font-label text-label-lg text-muted hover:text-on-background min-h-[44px] inline-flex items-center">Cara kerja</a>
+          <a href="#harga" class="font-label text-label-lg text-muted hover:text-on-background min-h-[44px] inline-flex items-center">Harga</a>
+          <a href="#faq" class="font-label text-label-lg text-muted hover:text-on-background min-h-[44px] inline-flex items-center">FAQ</a>
+        </nav>
+        <div class="flex items-center gap-sm">
+          <a href="../auth/Auth.html" class="inline-flex items-center justify-center min-h-[44px] px-lg rounded-md bg-primary text-on-primary font-label text-label-md hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-md">Coba gratis 3 hari</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero + Interactive Live Demo -->
+      <section class="max-w-5xl mx-auto px-lg pt-3xl pb-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-lg">
+            <div class="inline-flex items-center gap-xs self-start px-md py-xs rounded-full bg-ai-surface border border-ai-border text-on-ai-surface">
+              <span class="material-symbols-outlined text-[16px] text-ai-accent" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Asisten keuangan pribadi berbasis AI</span>
+            </div>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-background text-balance" data-design-text-token="display-lg-mobile">
+              Tahu ke mana uangmu pergi, tanpa ribet.
+            </h1>
+            <p class="font-body text-body-lg text-muted text-pretty max-w-prose" data-design-text-token="body-lg">
+              Catat pengeluaran harian dari Warteg sampai cicilan kos dalam hitungan detik. Scan struk, rapikan kategori otomatis, dan tanya AI kapan saja.
+            </p>
+            <div class="flex flex-wrap items-center gap-md pt-xs">
+              <a href="../auth/Auth.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-xl py-md rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Coba gratis 3 hari</span>
+              </a>
+              <a href="#demo-interaktif" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-md rounded-md bg-surface text-on-surface border border-border font-label text-label-lg hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">play_circle</span>
+                <span data-design-text-token="label-lg">Lihat demo</span>
+              </a>
+            </div>
+            <p class="font-label text-label-sm text-muted">Coba gratis 3 hari dulu, tanpa kartu kredit.</p>
+          </div>
+
+          <!-- Interactive Live Demo Container (Phone frame on mobile, Browser frame on desktop) -->
+          <div id="demo-interaktif" class="lg:col-span-6 flex flex-col gap-sm">
+            <div class="flex items-center justify-between px-xs">
+              <span class="inline-flex items-center gap-xs font-label text-label-md text-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">touch_app</span>
+                <span>Coba demo langsung di bawah</span>
+              </span>
+              <span class="font-label text-label-sm text-muted">Data contoh</span>
+            </div>
+
+            <!-- Frame: Phone border on mobile, Browser bar on lg -->
+            <div class="bg-surface border border-border rounded-xl overflow-hidden">
+              <!-- Desktop Browser Chrome -->
+              <div class="hidden lg:flex items-center justify-between px-lg py-sm bg-surface-subtle border-b border-border">
+                <div class="flex items-center gap-xs">
+                  <span class="w-2.5 h-2.5 rounded-full bg-border"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-border"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-border"></span>
+                </div>
+                <span class="font-label text-label-sm text-muted bg-surface border border-border px-md py-xs rounded-sm">app.kasku.id/beranda</span>
+                <span class="font-label text-label-sm text-on-primary-soft">Demo aktif</span>
+              </div>
+
+              <!-- Mobile Phone Notch Header -->
+              <div class="lg:hidden flex items-center justify-between px-lg py-sm bg-surface-subtle border-b border-border">
+                <span class="font-label text-label-sm text-on-surface tabular-nums">09:41</span>
+                <span class="w-16 h-1.5 rounded-full bg-border"></span>
+                <span class="font-label text-label-sm text-on-primary-soft">Demo</span>
+              </div>
+
+              <!-- Interactive Demo Body -->
+              <div class="bg-background p-lg flex flex-col gap-md">
+                <!-- Demo Tab Switcher -->
+                <div class="grid grid-cols-3 gap-xs bg-surface-subtle p-xs rounded-md border border-border">
+                  <button type="button" onclick="switchDemoTab(&#39;ringkasan&#39;)" id="tab-ringkasan" class="min-h-[44px] px-sm rounded-sm bg-surface text-on-surface font-label text-label-sm border border-border">Ringkasan</button>
+                  <button type="button" onclick="switchDemoTab(&#39;transaksi&#39;)" id="tab-transaksi" class="min-h-[44px] px-sm rounded-sm text-on-surface-subtle font-label text-label-sm">Transaksi</button>
+                  <button type="button" onclick="switchDemoTab(&#39;ai&#39;)" id="tab-ai" class="min-h-[44px] px-sm rounded-sm text-on-surface-subtle font-label text-label-sm">Tanya AI</button>
+                </div>
+
+                <!-- Panel 1: Ringkasan -->
+                <div id="panel-ringkasan" class="flex flex-col gap-md">
+                  <div class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-xs">
+                    <span class="font-label text-label-sm text-muted">Total saldo (Keuangan Raka)</span>
+                    <span class="font-metric text-metric-lg text-on-surface tabular-nums" id="demo-balance">Rp 4.850.000</span>
+                    <div class="grid grid-cols-2 gap-sm pt-sm mt-xs border-t border-border">
+                      <div>
+                        <span class="font-label text-label-sm text-muted block">Pemasukan</span>
+                        <span class="font-metric text-title-md text-on-income-soft tabular-nums">+Rp 5.500.000</span>
+                      </div>
+                      <div>
+                        <span class="font-label text-label-sm text-muted block">Pengeluaran</span>
+                        <span class="font-metric text-title-md text-expense tabular-nums">-Rp 2.450.000</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="bg-ai-surface border border-ai-border rounded-lg p-md flex items-start gap-sm">
+                    <span class="material-symbols-outlined text-[20px] text-ai-accent shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+                    <p class="font-body text-body-md text-on-ai-surface">Pengeluaran makananmu naik 18% minggu ini. Coba cek jajan kopi sore.</p>
+                  </div>
+
+                  <button type="button" onclick="addDemoCoffee()" class="min-h-[44px] w-full rounded-md bg-primary-soft text-on-primary-soft border border-primary/20 font-label text-label-md flex items-center justify-center gap-xs hover:opacity-90">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+                    <span>Simulasi catat Kopi Kenangan (-Rp 25.000)</span>
+                  </button>
+                </div>
+
+                <!-- Panel 2: Transaksi -->
+                <div id="panel-transaksi" class="hidden flex-col gap-sm">
+                  <div class="bg-surface border border-border rounded-lg divide-y divide-border">
+                    <div class="p-md flex items-center justify-between gap-sm">
+                      <div>
+                        <p class="font-title text-title-md text-on-surface">Warteg Bahari</p>
+                        <p class="font-label text-label-sm text-muted">Makan &amp; Minum · GoPay</p>
+                      </div>
+                      <span class="font-metric text-title-md text-expense tabular-nums">-Rp 22.000</span>
+                    </div>
+                    <div class="p-md flex items-center justify-between gap-sm">
+                      <div>
+                        <p class="font-title text-title-md text-on-surface">Gojek (GoRide)</p>
+                        <p class="font-label text-label-sm text-muted">Transportasi · GoPay</p>
+                      </div>
+                      <span class="font-metric text-title-md text-expense tabular-nums">-Rp 18.500</span>
+                    </div>
+                    <div class="p-md flex items-center justify-between gap-sm">
+                      <div>
+                        <p class="font-title text-title-md text-on-surface">Indomaret Kemang</p>
+                        <p class="font-label text-label-sm text-muted">Belanja · QRIS BCA</p>
+                      </div>
+                      <span class="font-metric text-title-md text-expense tabular-nums">-Rp 47.500</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Panel 3: Tanya AI -->
+                <div id="panel-ai" class="hidden flex-col gap-sm">
+                  <div class="bg-surface border border-border rounded-lg p-md flex flex-col gap-sm">
+                    <div class="self-end bg-primary text-on-primary px-md py-sm rounded-md font-body text-body-md">
+                      Kenapa bulan ini boros?
+                    </div>
+                    <div class="bg-ai-surface border border-ai-border text-on-ai-surface px-md py-sm rounded-md font-body text-body-md flex items-start gap-xs">
+                      <span class="material-symbols-outlined text-[18px] text-ai-accent shrink-0 mt-xs" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+                      <span>Pos Makan &amp; Minum sudah Rp 920.000 (37% dari total pengeluaran), terutama dari pesan antar malam.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Key Features -->
+      <section id="fitur" class="max-w-5xl mx-auto px-lg py-section border-t border-border">
+        <div class="max-w-xl mb-2xl">
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-background mb-sm" data-design-text-token="headline-lg-mobile">
+            Dibuat untuk ritme anak kuliah dan pekerja muda
+          </h2>
+          <p class="font-body text-body-md text-muted">Tiga fitur inti yang bikin pencatatan keuangan terasa ringan setiap hari.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+          <article class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-md h-full">
+            <span class="w-11 h-11 rounded-md bg-ai-surface border border-ai-border text-ai-accent inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+            </span>
+            <h3 class="font-title text-title-lg text-on-surface">Kategori otomatis AI</h3>
+            <p class="font-body text-body-md text-muted">Ketik &#34;Warteg&#34; atau &#34;Gojek&#34;, AI langsung menebak kategori yang pas tanpa perlu pilih manual.</p>
+          </article>
+          <article class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-md h-full">
+            <span class="w-11 h-11 rounded-md bg-primary-soft text-on-primary-soft inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+            </span>
+            <h3 class="font-title text-title-lg text-on-surface">Scan struk instan</h3>
+            <p class="font-body text-body-md text-muted">Foto struk Indomaret atau kafe, nominal dan nama toko langsung terbaca rapi dan siap diperiksa.</p>
+          </article>
+          <article class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-md h-full">
+            <span class="w-11 h-11 rounded-md bg-ai-surface border border-ai-border text-ai-accent inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">insights</span>
+            </span>
+            <h3 class="font-title text-title-lg text-on-surface">Insight pintar</h3>
+            <p class="font-body text-body-md text-muted">Dapat peringatan lembut saat pos makan mulai naik atau anggaran kos hampir melewati batas.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- How it works in 3 steps -->
+      <section id="cara-kerja" class="max-w-5xl mx-auto px-lg py-section border-t border-border">
+        <div class="max-w-xl mb-2xl">
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-background mb-sm">Cara kerja dalam 3 langkah</h2>
+          <p class="font-body text-body-md text-muted">Mulai dalam kurang dari 2 menit tanpa perlu menghubungkan rekening bank.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+          <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-sm">
+            <span class="font-label text-label-md text-primary">Langkah 1</span>
+            <h3 class="font-title text-title-lg text-on-surface">Buat workspace</h3>
+            <p class="font-body text-body-md text-muted">Pilih kategori yang sesuai keseharianmu dan tentukan anggaran bulanan awal.</p>
+          </div>
+          <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-sm">
+            <span class="font-label text-label-md text-primary">Langkah 2</span>
+            <h3 class="font-title text-title-lg text-on-surface">Catat atau scan struk</h3>
+            <p class="font-body text-body-md text-muted">Input cepat lewat tombol +, foto struk belanja, atau impor CSV mutasi.</p>
+          </div>
+          <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-sm">
+            <span class="font-label text-label-md text-primary">Langkah 3</span>
+            <h3 class="font-title text-title-lg text-on-surface">Pantau dan tanya AI</h3>
+            <p class="font-body text-body-md text-muted">Lihat grafik pengeluaran dan tanyakan pola boros langsung ke Asisten AI.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing -->
+      <section id="harga" class="max-w-5xl mx-auto px-lg py-section border-t border-border">
+        <div class="max-w-md mx-auto bg-surface border border-border rounded-lg p-2xl flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="inline-flex self-start px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Harga peluncuran</span>
+            <h2 class="font-headline text-headline-md text-on-background mt-xs">Sekali bayar, pakai selamanya</h2>
+            <p class="font-body text-body-md text-muted">Tidak ada tagihan bulanan yang diam-diam memotong saldomu.</p>
+          </div>
+          <div class="flex items-baseline gap-md">
+            <span class="font-metric text-display-lg-mobile text-primary tabular-nums">Rp 29.000</span>
+            <span class="font-metric text-title-md text-muted line-through tabular-nums">Rp 79.000</span>
+          </div>
+          <ul class="flex flex-col gap-sm">
+            <li class="flex items-center gap-sm font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-income" aria-hidden="true">check_circle</span>
+              <span>Catat transaksi &amp; anggaran tanpa batas</span>
+            </li>
+            <li class="flex items-center gap-sm font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-income" aria-hidden="true">check_circle</span>
+              <span>Scan struk &amp; kategori otomatis AI</span>
+            </li>
+            <li class="flex items-center gap-sm font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-income" aria-hidden="true">check_circle</span>
+              <span>Asisten AI hingga 20 pertanyaan per hari</span>
+            </li>
+            <li class="flex items-center gap-sm font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-income" aria-hidden="true">check_circle</span>
+              <span>Impor &amp; ekspor CSV kapan saja</span>
+            </li>
+          </ul>
+          <div class="flex flex-col gap-sm">
+            <a href="../paywall/Paywall.html" class="inline-flex items-center justify-center min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              Beli akses seumur hidup
+            </a>
+            <p class="font-label text-label-sm text-muted text-center">Coba gratis 3 hari dulu, tanpa kartu kredit.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="max-w-5xl mx-auto px-lg py-section border-t border-border">
+        <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-background mb-2xl">Pertanyaan yang sering ditanyakan</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-xs">
+            <h3 class="font-title text-title-md text-on-surface">Apakah harus menghubungkan rekening bank?</h3>
+            <p class="font-body text-body-md text-muted">Tidak wajib. Kamu bisa mencatat manual, foto struk, atau impor file CSV dari mutasi bankmu.</p>
+          </div>
+          <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-xs">
+            <h3 class="font-title text-title-md text-on-surface">Apakah dataku aman setelah masa trial habis?</h3>
+            <p class="font-body text-body-md text-muted">Semua catatan transaksimu tetap aman tersimpan. Kamu bisa membukanya kembali kapan saja setelah upgrade.</p>
+          </div>
+          <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-xs">
+            <h3 class="font-title text-title-md text-on-surface">Metode pembayaran apa saja yang didukung?</h3>
+            <p class="font-body text-body-md text-muted">Mendukung QRIS, GoPay, OVO, DANA, dan Virtual Account bank besar di Indonesia.</p>
+          </div>
+          <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-xs">
+            <h3 class="font-title text-title-md text-on-surface">Bisa dipakai di HP tanpa install dari Play Store?</h3>
+            <p class="font-body text-body-md text-muted">Bisa. KasKu AI adalah Progressive Web App yang bisa langsung dipasang ke layar utama HP-mu.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-border bg-surface">
+      <div class="max-w-5xl mx-auto px-lg py-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="font-title text-title-md text-on-surface">KasKu AI</span>
+          <span class="font-body text-body-md text-muted">· Catat uang lebih tenang.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-lg">
+          <a href="#privasi" class="font-label text-label-md text-muted hover:text-on-surface min-h-[44px] inline-flex items-center">Kebijakan Privasi</a>
+          <a href="#syarat" class="font-label text-label-md text-muted hover:text-on-surface min-h-[44px] inline-flex items-center">Syarat</a>
+          <a href="#refund" class="font-label text-label-md text-muted hover:text-on-surface min-h-[44px] inline-flex items-center">Refund</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let currentBalance = 4850000;
+    function formatRp(num) {
+      return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    function switchDemoTab(tab) {
+      ['ringkasan', 'transaksi', 'ai'].forEach(function(id) {
+        const panel = document.getElementById('panel-' + id);
+        const btn = document.getElementById('tab-' + id);
+        if (id === tab) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          btn.classList.add('bg-surface', 'text-on-surface', 'border', 'border-border');
+          btn.classList.remove('text-muted');
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          btn.classList.remove('bg-surface', 'text-on-surface', 'border', 'border-border');
+          btn.classList.add('text-muted');
+        }
+      });
+    }
+    function addDemoCoffee() {
+      currentBalance = Math.max(0, currentBalance - 25000);
+      document.getElementById('demo-balance').textContent = formatRp(currentBalance);
+    }
+  </script>
+
+
+</body></html>

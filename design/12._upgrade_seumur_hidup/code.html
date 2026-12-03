@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upgrade Seumur Hidup — KasKu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#EEF1F6',
+        'on-background': '#181A20',
+        'surface': '#EEF1F6',
+        'on-surface': '#181A20',
+        'surface-subtle': '#E3E7F0',
+        'on-surface-subtle': '#464B5B',
+        'muted': '#565C6E',
+        'border': '#D8DCE6',
+        'primary': '#6D5BD0',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E4E0FA',
+        'on-primary-soft': '#43319E',
+        'ai-accent': '#F59E0B',
+        'on-ai-accent': '#181A20',
+        'ai-surface': '#FFFBEB',
+        'on-ai-surface': '#78350F',
+        'ai-border': '#FDE68A',
+        'expense': '#C62828',
+        'on-expense': '#FFFFFF',
+        'expense-soft': '#FEF2F2',
+        'on-expense-soft': '#991B1B',
+        'income': '#0D9488',
+        'on-income': '#1D1D1D',
+        'income-soft': '#CCFBF1',
+        'on-income-soft': '#115E59',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .bg-surface.rounded-lg, .bg-surface.rounded-xl, .bg-surface.rounded-md, nav.fixed { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7) !important; }
+    input, select, .bg-surface-subtle { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent !important; }
+    .bg-primary { box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <main class="min-h-[884px] max-w-lg mx-auto px-lg py-2xl flex flex-col justify-between gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex items-center justify-between">
+      <a href="../dashboard/Dashboard.html" aria-label="Kembali ke beranda" class="w-[44px] h-[44px] rounded-md bg-surface border border-border inline-flex items-center justify-center text-on-surface hover:bg-surface-subtle">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-label text-label-md text-muted">Akses seumur hidup</span>
+      <div class="w-[44px]"></div>
+    </div>
+
+    <section class="bg-surface border border-border rounded-lg p-2xl flex flex-col gap-lg">
+      <div class="flex flex-col gap-sm">
+        <span class="w-12 h-12 rounded-md bg-primary-soft text-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified_user</span>
+        </span>
+        <h1 class="font-headline text-headline-lg-mobile text-on-surface">Masa trial 3 harimu sudah selesai</h1>
+        <p class="font-body text-body-md text-muted text-pretty">
+          Tenang, semua catatan transaksimu tetap aman tersimpan. Aktifkan akses seumur hidup sekali bayar untuk melanjutkan pencatatan, scan struk, dan Asisten AI.
+        </p>
+      </div>
+
+      <!-- Lifetime Price Box -->
+      <div class="bg-primary-soft border border-primary/20 rounded-lg p-lg flex items-center justify-between gap-md">
+        <div>
+          <span class="font-label text-label-sm text-on-primary-soft block">Sekali bayar, pakai selamanya</span>
+          <div class="flex items-baseline gap-sm mt-xs">
+            <span class="font-metric text-headline-lg-mobile text-primary tabular-nums">Rp 29.000</span>
+            <span class="font-metric text-body-md text-on-primary-soft line-through tabular-nums">Rp 79.000</span>
+          </div>
+        </div>
+        <span class="px-md py-xs rounded-full bg-surface text-primary font-label text-label-sm border border-primary/20">Hemat 63%</span>
+      </div>
+
+      <!-- Payment Methods -->
+      <div class="flex flex-col gap-sm">
+        <span class="font-label text-label-md text-on-surface">Pilih metode pembayaran</span>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-sm">
+          <button type="button" aria-pressed="true" class="min-h-[44px] px-md rounded-md bg-primary-soft text-on-primary-soft border border-primary/30 font-label text-label-md flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>
+            <span>QRIS</span>
+          </button>
+          <button type="button" aria-pressed="false" class="min-h-[44px] px-md rounded-md bg-surface text-on-surface border border-border font-label text-label-md flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_balance_wallet</span>
+            <span>GoPay</span>
+          </button>
+          <button type="button" aria-pressed="false" class="min-h-[44px] px-md rounded-md bg-surface text-on-surface border border-border font-label text-label-md flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">wallet</span>
+            <span>OVO</span>
+          </button>
+          <button type="button" aria-pressed="false" class="min-h-[44px] px-md rounded-md bg-surface text-on-surface border border-border font-label text-label-md flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">payments</span>
+            <span>DANA</span>
+          </button>
+          <button type="button" aria-pressed="false" class="col-span-2 min-h-[44px] px-md rounded-md bg-surface text-on-surface border border-border font-label text-label-md flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_balance</span>
+            <span>Virtual Account (BCA, Mandiri, BNI)</span>
+          </button>
+        </div>
+      </div>
+
+      <a href="../payment-status/PaymentStatus.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] w-full px-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+        <span data-design-text-token="label-lg">Bayar sekarang</span>
+      </a>
+    </section>
+
+    <p class="text-center font-label text-label-sm text-muted">
+      Data aman terenkripsi · Ekspor CSV tetap tersedia kapan saja
+    </p>
+  </main>
+
+
+</body></html>

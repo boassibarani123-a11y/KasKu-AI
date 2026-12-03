@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tambah Transaksi — KasKu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#EEF1F6',
+        'on-background': '#181A20',
+        'surface': '#EEF1F6',
+        'on-surface': '#181A20',
+        'surface-subtle': '#E3E7F0',
+        'on-surface-subtle': '#464B5B',
+        'muted': '#565C6E',
+        'border': '#D8DCE6',
+        'primary': '#6D5BD0',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E4E0FA',
+        'on-primary-soft': '#43319E',
+        'ai-accent': '#F59E0B',
+        'on-ai-accent': '#181A20',
+        'ai-surface': '#FFFBEB',
+        'on-ai-surface': '#78350F',
+        'ai-border': '#FDE68A',
+        'expense': '#C62828',
+        'on-expense': '#FFFFFF',
+        'expense-soft': '#FEF2F2',
+        'on-expense-soft': '#991B1B',
+        'income': '#0D9488',
+        'on-income': '#1D1D1D',
+        'income-soft': '#CCFBF1',
+        'on-income-soft': '#115E59',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .bg-surface.rounded-lg, .bg-surface.rounded-xl, .bg-surface.rounded-md, nav.fixed { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7) !important; }
+    input, select, .bg-surface-subtle { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent !important; }
+    .bg-primary { box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+  </style>
+</head>
+<body class="bg-on-background/40 text-on-background font-body antialiased min-h-[884px] flex items-end md:items-center justify-center p-0 md:p-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <!-- Bottom sheet on mobile, centered modal on desktop -->
+  <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="w-full md:max-w-lg bg-surface border border-border rounded-t-xl md:rounded-lg p-xl md:p-2xl flex flex-col gap-lg">
+    <!-- Mobile Drag Handle -->
+    <div class="md:hidden w-10 h-1 rounded-full bg-border mx-auto -mt-xs"></div>
+
+    <header class="flex items-center justify-between gap-md">
+      <h1 id="sheet-title" class="font-headline text-headline-md text-on-surface">Catat transaksi</h1>
+      <div class="flex items-center gap-xs">
+        <button type="button" onclick="toggleErrorDemo()" class="min-h-[44px] px-sm rounded-md border border-border font-label text-label-sm text-muted hover:text-on-surface">
+          <span id="err-btn-label">Lihat validasi</span>
+        </button>
+        <a href="../dashboard/Dashboard.html" aria-label="Tutup" class="w-[44px] h-[44px] rounded-md border border-border inline-flex items-center justify-center text-on-surface hover:bg-surface-subtle">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Toggle Pemasukan / Pengeluaran -->
+    <div class="grid grid-cols-2 gap-xs bg-surface-subtle p-xs rounded-md border border-border">
+      <button type="button" id="type-expense" onclick="setTxType(&#39;expense&#39;)" class="min-h-[44px] rounded-sm bg-surface text-expense border border-border font-label text-label-md">Pengeluaran</button>
+      <button type="button" id="type-income" onclick="setTxType(&#39;income&#39;)" class="min-h-[44px] rounded-sm text-on-surface-subtle font-label text-label-md">Pemasukan</button>
+    </div>
+
+    <form class="flex flex-col gap-md" onsubmit="event.preventDefault(); toggleErrorDemo();">
+      <!-- Large Amount Input -->
+      <div class="flex flex-col gap-xs">
+        <label for="tx-amount" class="font-label text-label-md text-on-surface">Nominal</label>
+        <div class="relative flex items-center">
+          <span class="absolute left-lg font-metric text-title-lg text-muted">Rp</span>
+          <input id="tx-amount" type="text" value="22.000" inputmode="numeric" class="min-h-[56px] w-full rounded-md border border-border bg-surface pl-[52px] pr-lg py-sm font-metric text-metric-lg text-on-surface tabular-nums focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </div>
+        <span id="amount-error" role="alert" class="hidden font-label text-label-sm text-expense">Nominal wajib diisi dan harus lebih dari Rp 0.</span>
+      </div>
+
+      <!-- Note / Merchant -->
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md text-on-surface">Catatan atau nama tempat</span>
+        <input type="text" value="Warteg Bahari Kemang" placeholder="Contoh: Warteg, Gojek, Indomaret..." class="min-h-[44px] w-full rounded-md border border-border bg-surface px-lg py-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+      </label>
+
+      <!-- Category Picker with Amber AI Auto-suggestion -->
+      <div class="flex flex-col gap-xs">
+        <div class="flex items-center justify-between gap-sm">
+          <span class="font-label text-label-md text-on-surface">Kategori</span>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-ai-surface border border-ai-border text-on-ai-surface font-label text-label-sm">
+            <span class="material-symbols-outlined text-[14px] text-ai-accent" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+            <span>Saran AI: Makan &amp; Minum</span>
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-xs" id="category-group">
+          <button type="button" aria-pressed="true" class="min-h-[44px] px-md rounded-full bg-primary-soft text-on-primary-soft border border-primary/20 font-label text-label-md">Makan &amp; Minum</button>
+          <button type="button" aria-pressed="false" class="min-h-[44px] px-md rounded-full bg-surface text-on-surface border border-border font-label text-label-md">Transportasi</button>
+          <button type="button" aria-pressed="false" class="min-h-[44px] px-md rounded-full bg-surface text-on-surface border border-border font-label text-label-md">Belanja</button>
+          <button type="button" aria-pressed="false" class="min-h-[44px] px-md rounded-full bg-surface text-on-surface border border-border font-label text-label-md">Kos &amp; Tagihan</button>
+        </div>
+        <span id="cat-error" role="alert" class="hidden font-label text-label-sm text-expense">Pilih salah satu kategori terlebih dahulu.</span>
+      </div>
+
+      <!-- Date & Wallet -->
+      <div class="grid grid-cols-2 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface">Tanggal</span>
+          <input type="date" value="2026-12-02" class="min-h-[44px] w-full rounded-md border border-border bg-surface px-md py-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface">Dompet</span>
+          <select class="min-h-[44px] w-full rounded-md border border-border bg-surface px-md py-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            <option selected>GoPay</option>
+            <option>BCA</option>
+            <option>OVO</option>
+            <option>DANA</option>
+            <option>Tunai</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Action Buttons: Scan struk & Simpan -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm pt-sm">
+        <a href="../receipt-scan/ReceiptScan.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-md bg-surface text-on-surface border border-border font-label text-label-lg hover:bg-surface-subtle">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="label-lg">Scan struk</span>
+        </a>
+        <a href="../transactions/Transactions.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-lg rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+          <span data-design-text-token="label-lg">Simpan</span>
+        </a>
+      </div>
+    </form>
+  </section>
+
+  <script>
+    let hasError = false;
+    function setTxType(t) {
+      const exp = document.getElementById('type-expense');
+      const inc = document.getElementById('type-income');
+      if (t === 'expense') {
+        exp.className = 'min-h-[44px] rounded-sm bg-surface text-expense border border-border font-label text-label-md';
+        inc.className = 'min-h-[44px] rounded-sm text-muted font-label text-label-md';
+      } else {
+        inc.className = 'min-h-[44px] rounded-sm bg-surface text-income border border-border font-label text-label-md';
+        exp.className = 'min-h-[44px] rounded-sm text-muted font-label text-label-md';
+      }
+    }
+    function toggleErrorDemo() {
+      hasError = !hasError;
+      const amtInput = document.getElementById('tx-amount');
+      const amtErr = document.getElementById('amount-error');
+      const catErr = document.getElementById('cat-error');
+      const label = document.getElementById('err-btn-label');
+      if (hasError) {
+        amtInput.value = '0';
+        amtInput.classList.remove('border-border');
+        amtInput.classList.add('border-expense');
+        amtErr.classList.remove('hidden');
+        catErr.classList.remove('hidden');
+        label.textContent = 'Sembunyikan validasi';
+      } else {
+        amtInput.value = '22.000';
+        amtInput.classList.add('border-border');
+        amtInput.classList.remove('border-expense');
+        amtErr.classList.add('hidden');
+        catErr.classList.add('hidden');
+        label.textContent = 'Lihat validasi';
+      }
+    }
+  </script>
+
+
+</body></html>

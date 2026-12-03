@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk &amp; Daftar — KasKu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#EEF1F6',
+        'on-background': '#181A20',
+        'surface': '#EEF1F6',
+        'on-surface': '#181A20',
+        'surface-subtle': '#E3E7F0',
+        'on-surface-subtle': '#464B5B',
+        'muted': '#565C6E',
+        'border': '#D8DCE6',
+        'primary': '#6D5BD0',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E4E0FA',
+        'on-primary-soft': '#43319E',
+        'ai-accent': '#F59E0B',
+        'on-ai-accent': '#181A20',
+        'ai-surface': '#FFFBEB',
+        'on-ai-surface': '#78350F',
+        'ai-border': '#FDE68A',
+        'expense': '#C62828',
+        'on-expense': '#FFFFFF',
+        'expense-soft': '#FEF2F2',
+        'on-expense-soft': '#991B1B',
+        'income': '#0D9488',
+        'on-income': '#1D1D1D',
+        'income-soft': '#CCFBF1',
+        'on-income-soft': '#115E59',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .bg-surface.rounded-lg, .bg-surface.rounded-xl, .bg-surface.rounded-md, nav.fixed { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7) !important; }
+    input, select, .bg-surface-subtle { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent !important; }
+    .bg-primary { box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <main class="min-h-[884px] flex flex-col items-center justify-center px-lg py-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="w-full max-w-md flex flex-col gap-lg">
+      <!-- Brand -->
+      <a href="../landing-page/LandingPage.html" class="inline-flex items-center justify-center gap-sm min-h-[44px]">
+        <span class="w-10 h-10 rounded-md bg-primary text-on-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span>
+        </span>
+        <span class="font-headline text-headline-md text-on-background">KasKu AI</span>
+      </a>
+
+      <!-- State Switcher for Previewing Login / Register / Email Verification -->
+      <div class="grid grid-cols-3 gap-xs bg-surface-subtle p-xs rounded-md border border-border">
+        <button type="button" onclick="setAuthView(&#39;register&#39;)" id="btn-view-register" class="min-h-[44px] rounded-sm bg-surface text-on-surface border border-border font-label text-label-sm">Daftar</button>
+        <button type="button" onclick="setAuthView(&#39;login&#39;)" id="btn-view-login" class="min-h-[44px] rounded-sm text-on-surface-subtle font-label text-label-sm">Masuk</button>
+        <button type="button" onclick="setAuthView(&#39;verify&#39;)" id="btn-view-verify" class="min-h-[44px] rounded-sm text-on-surface-subtle font-label text-label-sm">Verifikasi</button>
+      </div>
+
+      <!-- Card: Register / Login -->
+      <section id="auth-form-card" class="bg-surface border border-border rounded-lg p-2xl flex flex-col gap-lg">
+        <header class="flex flex-col gap-xs">
+          <h1 id="auth-title" class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">Buat akun KasKu AI</h1>
+          <p id="auth-subtitle" class="font-body text-body-md text-muted">Mulai rapikan catatan keuangan harianmu dengan tenang.</p>
+        </header>
+
+        <!-- Google Button -->
+        <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm min-h-[44px] w-full px-xl py-md rounded-md bg-surface text-on-surface border border-border font-label text-label-lg hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">account_circle</span>
+          <span data-design-text-token="label-lg">Lanjutkan dengan Google</span>
+        </button>
+
+        <div class="flex items-center gap-md">
+          <div class="h-px bg-border flex-1"></div>
+          <span class="font-label text-label-sm text-muted">atau pakai email</span>
+          <div class="h-px bg-border flex-1"></div>
+        </div>
+
+        <form class="flex flex-col gap-md" onsubmit="event.preventDefault(); setAuthView(&#39;verify&#39;);">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Alamat email</span>
+            <input type="email" value="raka.pratama@gmail.com" placeholder="nama@email.com" class="min-h-[44px] w-full rounded-md border border-border bg-surface px-lg py-sm font-body text-body-md text-on-surface placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kata sandi</span>
+            <input type="password" value="••••••••••" placeholder="Minimal 8 karakter" class="min-h-[44px] w-full rounded-md border border-border bg-surface px-lg py-sm font-body text-body-md text-on-surface placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <button type="submit" id="auth-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] w-full px-xl py-md rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary mt-xs">
+            <span data-design-text-token="label-lg">Daftar sekarang</span>
+          </button>
+        </form>
+
+        <p id="auth-trial-note" class="font-label text-label-sm text-on-primary-soft text-center bg-primary-soft px-md py-sm rounded-md">
+          Trial 3 hari dimulai setelah daftar. Tanpa kartu kredit.
+        </p>
+
+        <p class="font-body text-body-md text-muted text-center">
+          <span id="auth-toggle-prefix">Sudah punya akun?</span>
+          <button type="button" onclick="toggleAuthMode()" id="auth-toggle-link" class="font-label text-label-md text-primary hover:underline min-h-[44px] px-xs">Masuk di sini</button>
+        </p>
+      </section>
+
+      <!-- Card: Verifikasi email waiting state -->
+      <section id="auth-verify-card" class="hidden bg-surface border border-border rounded-lg p-2xl flex-col items-center text-center gap-lg">
+        <span class="w-14 h-14 rounded-full bg-primary-soft text-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">mark_email_unread</span>
+        </span>
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-md text-on-surface">Verifikasi email kamu</h1>
+          <p class="font-body text-body-md text-muted text-pretty">
+            Kami sudah mengirim tautan verifikasi ke <strong class="text-on-surface">raka.pratama@gmail.com</strong>. Klik tautan tersebut untuk mengaktifkan akun dan memulai trial 3 hari.
+          </p>
+        </div>
+        <div class="w-full flex flex-col gap-sm">
+          <a href="../onboarding/Onboarding.html" class="inline-flex items-center justify-center min-h-[44px] w-full px-xl py-md rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+            Sudah verifikasi, lanjutkan
+          </a>
+          <button type="button" class="inline-flex items-center justify-center min-h-[44px] w-full px-xl py-md rounded-md bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-subtle">
+            Kirim ulang email verifikasi (45 detik)
+          </button>
+        </div>
+        <button type="button" onclick="setAuthView(&#39;register&#39;)" class="font-label text-label-md text-muted hover:text-on-surface min-h-[44px]">
+          Ganti alamat email
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let currentMode = 'register';
+    function setAuthView(view) {
+      const formCard = document.getElementById('auth-form-card');
+      const verifyCard = document.getElementById('auth-verify-card');
+      const btns = {
+        register: document.getElementById('btn-view-register'),
+        login: document.getElementById('btn-view-login'),
+        verify: document.getElementById('btn-view-verify')
+      };
+      Object.keys(btns).forEach(function(k) {
+        if (k === view) {
+          btns[k].classList.add('bg-surface', 'text-on-surface', 'border', 'border-border');
+          btns[k].classList.remove('text-muted');
+        } else {
+          btns[k].classList.remove('bg-surface', 'text-on-surface', 'border', 'border-border');
+          btns[k].classList.add('text-muted');
+        }
+      });
+
+      if (view === 'verify') {
+        formCard.classList.add('hidden');
+        verifyCard.classList.remove('hidden');
+        verifyCard.classList.add('flex');
+      } else {
+        verifyCard.classList.add('hidden');
+        verifyCard.classList.remove('flex');
+        formCard.classList.remove('hidden');
+        currentMode = view;
+        if (view === 'login') {
+          document.getElementById('auth-title').textContent = 'Selamat datang kembali';
+          document.getElementById('auth-subtitle').textContent = 'Masuk untuk melihat catatan dan anggaranmu.';
+          document.getElementById('auth-submit-btn').querySelector('span').textContent = 'Masuk ke KasKu AI';
+          document.getElementById('auth-trial-note').classList.add('hidden');
+          document.getElementById('auth-toggle-prefix').textContent = 'Belum punya akun?';
+          document.getElementById('auth-toggle-link').textContent = 'Daftar gratis';
+        } else {
+          document.getElementById('auth-title').textContent = 'Buat akun KasKu AI';
+          document.getElementById('auth-subtitle').textContent = 'Mulai rapikan catatan keuangan harianmu dengan tenang.';
+          document.getElementById('auth-submit-btn').querySelector('span').textContent = 'Daftar sekarang';
+          document.getElementById('auth-trial-note').classList.remove('hidden');
+          document.getElementById('auth-toggle-prefix').textContent = 'Sudah punya akun?';
+          document.getElementById('auth-toggle-link').textContent = 'Masuk di sini';
+        }
+      }
+    }
+    function toggleAuthMode() {
+      setAuthView(currentMode === 'register' ? 'login' : 'register');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status Pembayaran — KasKu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#EEF1F6',
+        'on-background': '#181A20',
+        'surface': '#EEF1F6',
+        'on-surface': '#181A20',
+        'surface-subtle': '#E3E7F0',
+        'on-surface-subtle': '#464B5B',
+        'muted': '#565C6E',
+        'border': '#D8DCE6',
+        'primary': '#6D5BD0',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E4E0FA',
+        'on-primary-soft': '#43319E',
+        'ai-accent': '#F59E0B',
+        'on-ai-accent': '#181A20',
+        'ai-surface': '#FFFBEB',
+        'on-ai-surface': '#78350F',
+        'ai-border': '#FDE68A',
+        'expense': '#C62828',
+        'on-expense': '#FFFFFF',
+        'expense-soft': '#FEF2F2',
+        'on-expense-soft': '#991B1B',
+        'income': '#0D9488',
+        'on-income': '#1D1D1D',
+        'income-soft': '#CCFBF1',
+        'on-income-soft': '#115E59',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .bg-surface.rounded-lg, .bg-surface.rounded-xl, .bg-surface.rounded-md, nav.fixed { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7) !important; }
+    input, select, .bg-surface-subtle { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent !important; }
+    .bg-primary { box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <main class="min-h-[884px] max-w-md mx-auto px-lg py-2xl flex flex-col justify-center gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Status Switcher -->
+    <div class="grid grid-cols-3 gap-xs bg-surface-subtle p-xs rounded-md border border-border">
+      <button type="button" onclick="setPayState(&#39;success&#39;)" id="tab-success" class="min-h-[44px] rounded-sm bg-surface text-on-surface border border-border font-label text-label-sm">Berhasil</button>
+      <button type="button" onclick="setPayState(&#39;pending&#39;)" id="tab-pending" class="min-h-[44px] rounded-sm text-on-surface-subtle font-label text-label-sm">Menunggu</button>
+      <button type="button" onclick="setPayState(&#39;failed&#39;)" id="tab-failed" class="min-h-[44px] rounded-sm text-on-surface-subtle font-label text-label-sm">Gagal</button>
+    </div>
+
+    <!-- Success -->
+    <section id="pay-success" class="bg-surface border border-border rounded-lg p-2xl flex flex-col items-center text-center gap-lg">
+      <span class="w-16 h-16 rounded-full bg-income-soft text-income inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[32px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+      </span>
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-md text-on-surface">Pembayaran berhasil</h1>
+        <p class="font-body text-body-md text-muted">Akses seumur hidup KasKu AI sudah aktif. Terima kasih sudah mendukung kami!</p>
+      </div>
+      <div class="w-full bg-background border border-border rounded-md p-md flex flex-col gap-xs text-left">
+        <div class="flex justify-between font-label text-label-sm"><span class="text-muted">Paket</span><span class="text-on-surface">Akses Seumur Hidup</span></div>
+        <div class="flex justify-between font-label text-label-sm"><span class="text-muted">Metode</span><span class="text-on-surface">QRIS</span></div>
+        <div class="flex justify-between font-label text-label-sm"><span class="text-muted">Total bayar</span><span class="font-metric text-on-surface tabular-nums">Rp 29.000</span></div>
+      </div>
+      <a href="../dashboard/Dashboard.html" class="inline-flex items-center justify-center min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-lg">Masuk ke Beranda</a>
+    </section>
+
+    <!-- Pending -->
+    <section id="pay-pending" class="hidden bg-surface border border-border rounded-lg p-2xl flex-col items-center text-center gap-lg">
+      <span class="w-16 h-16 rounded-full bg-primary-soft text-primary inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[32px]" aria-hidden="true">schedule</span>
+      </span>
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-md text-on-surface">Menunggu pembayaran</h1>
+        <p class="font-body text-body-md text-muted">Selesaikan pembayaran QRIS sebesar <strong class="tabular-nums text-on-surface">Rp 29.000</strong> sebelum 14 menit 32 detik.</p>
+      </div>
+      <div class="w-full flex flex-col gap-sm">
+        <button type="button" onclick="setPayState(&#39;success&#39;)" class="min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-lg">Cek status pembayaran</button>
+        <a href="../paywall/Paywall.html" class="inline-flex items-center justify-center min-h-[44px] w-full rounded-md bg-surface text-on-surface border border-border font-label text-label-md">Ganti metode bayar</a>
+      </div>
+    </section>
+
+    <!-- Failed -->
+    <section id="pay-failed" class="hidden bg-surface border border-border rounded-lg p-2xl flex-col items-center text-center gap-lg">
+      <span class="w-16 h-16 rounded-full bg-expense-soft text-expense inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[32px]" aria-hidden="true">error</span>
+      </span>
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-md text-on-surface">Pembayaran gagal diproses</h1>
+        <p class="font-body text-body-md text-muted">Waktu pembayaran habis atau transaksi dibatalkan. Saldomu tidak terpotong.</p>
+      </div>
+      <div class="w-full flex flex-col gap-sm">
+        <a href="../paywall/Paywall.html" class="inline-flex items-center justify-center min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-lg">Coba bayar lagi</a>
+        <a href="../dashboard/Dashboard.html" class="inline-flex items-center justify-center min-h-[44px] w-full rounded-md bg-surface text-on-surface border border-border font-label text-label-md">Kembali ke Beranda</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function setPayState(state) {
+      ['success', 'pending', 'failed'].forEach(function(s) {
+        const panel = document.getElementById('pay-' + s);
+        const tab = document.getElementById('tab-' + s);
+        if (s === state) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          tab.classList.add('bg-surface', 'text-on-surface', 'border', 'border-border');
+          tab.classList.remove('text-muted');
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          tab.classList.remove('bg-surface', 'text-on-surface', 'border', 'border-border');
+          tab.classList.add('text-muted');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

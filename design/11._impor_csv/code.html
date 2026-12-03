@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impor CSV — KasKu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#EEF1F6',
+        'on-background': '#181A20',
+        'surface': '#EEF1F6',
+        'on-surface': '#181A20',
+        'surface-subtle': '#E3E7F0',
+        'on-surface-subtle': '#464B5B',
+        'muted': '#565C6E',
+        'border': '#D8DCE6',
+        'primary': '#6D5BD0',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E4E0FA',
+        'on-primary-soft': '#43319E',
+        'ai-accent': '#F59E0B',
+        'on-ai-accent': '#181A20',
+        'ai-surface': '#FFFBEB',
+        'on-ai-surface': '#78350F',
+        'ai-border': '#FDE68A',
+        'expense': '#C62828',
+        'on-expense': '#FFFFFF',
+        'expense-soft': '#FEF2F2',
+        'on-expense-soft': '#991B1B',
+        'income': '#0D9488',
+        'on-income': '#1D1D1D',
+        'income-soft': '#CCFBF1',
+        'on-income-soft': '#115E59',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .bg-surface.rounded-lg, .bg-surface.rounded-xl, .bg-surface.rounded-md, nav.fixed { box-shadow: 6px 6px 14px #D1D6E0, -6px -6px 14px #FFFFFF; border-color: rgba(255, 255, 255, 0.7) !important; }
+    input, select, .bg-surface-subtle { box-shadow: inset 3px 3px 6px #D1D6E0, inset -3px -3px 6px #FFFFFF; border-color: transparent !important; }
+    .bg-primary { box-shadow: 4px 4px 10px #BFC6D6, -3px -3px 8px #FFFFFF; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 bg-background/95 border-b border-border">
+      <div class="max-w-3xl mx-auto px-lg py-md flex items-center justify-between gap-md">
+        <a href="../settings/Settings.html" aria-label="Kembali" class="w-[44px] h-[44px] rounded-md bg-surface border border-border inline-flex items-center justify-center text-on-surface hover:bg-surface-subtle">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-title-lg text-on-background">Impor mutasi CSV</h1>
+        <div class="w-[44px]"></div>
+      </div>
+    </header>
+
+    <main class="max-w-3xl w-full mx-auto px-lg py-lg flex flex-col gap-lg">
+      <!-- File Drop Area -->
+      <section class="bg-surface border-2 border-dashed border-border rounded-lg p-2xl flex flex-col items-center text-center gap-md">
+        <span class="w-12 h-12 rounded-full bg-primary-soft text-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">upload_file</span>
+        </span>
+        <div class="flex flex-col gap-xs">
+          <p class="font-title text-title-md text-on-surface">mutasi_bca_desember_2026.csv</p>
+          <p class="font-body text-body-md text-muted">42 baris terbaca · Format CSV/Excel dari BCA, Mandiri, atau GoPay</p>
+        </div>
+        <button type="button" class="min-h-[44px] px-lg rounded-md bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-subtle">
+          Ganti file
+        </button>
+      </section>
+
+      <!-- Column Mapping Preview -->
+      <section class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-md">
+        <h2 class="font-title text-title-lg text-on-surface">Pemetaan kolom</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-muted">Tanggal</span>
+            <select class="min-h-[44px] rounded-md border border-border bg-background px-md font-body text-body-md text-on-surface">
+              <option selected>Kolom A (Tanggal)</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-muted">Keterangan</span>
+            <select class="min-h-[44px] rounded-md border border-border bg-background px-md font-body text-body-md text-on-surface">
+              <option selected>Kolom B (Berita)</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-muted">Nominal</span>
+            <select class="min-h-[44px] rounded-md border border-border bg-background px-md font-body text-body-md text-on-surface">
+              <option selected>Kolom C (Jumlah)</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Duplicate Warning List -->
+      <section class="bg-expense-soft border border-expense/30 rounded-lg p-xl flex flex-col gap-md">
+        <div class="flex items-start gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-expense shrink-0 mt-xs" aria-hidden="true">warning</span>
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-on-expense-soft">2 transaksi terdeteksi duplikat</h2>
+            <p class="font-body text-body-md text-on-expense-soft">Transaksi berikut sudah tercatat sebelumnya dan akan dilewati otomatis saat impor.</p>
+          </div>
+        </div>
+        <div class="bg-surface border border-border rounded-md divide-y divide-border">
+          <div class="p-md flex items-center justify-between gap-md">
+            <div>
+              <p class="font-title text-title-md text-on-surface">Indomaret Kemang</p>
+              <p class="font-label text-label-sm text-muted">1 Des 2026 · QRIS BCA</p>
+            </div>
+            <span class="font-metric text-title-md text-expense tabular-nums">-Rp 47.500</span>
+          </div>
+          <div class="p-md flex items-center justify-between gap-md">
+            <div>
+              <p class="font-title text-title-md text-on-surface">Spotify Premium</p>
+              <p class="font-label text-label-sm text-muted">29 Nov 2026 · DANA</p>
+            </div>
+            <span class="font-metric text-title-md text-expense tabular-nums">-Rp 54.990</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Import CTA -->
+      <a href="../transactions/Transactions.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] w-full px-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+        <span data-design-text-token="label-lg">Impor 40 transaksi baru</span>
+      </a>
+    </main>
+  </div>
+
+
+</body></html>
