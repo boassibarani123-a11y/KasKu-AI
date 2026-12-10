@@ -3,6 +3,7 @@
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Str;
 
 /* ---------- Landing & demo ---------- */
@@ -184,4 +185,14 @@ test('animasi pembuka ada di halaman aplikasi & login, tidak di landing', functi
 
     $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
     expect($manifest['background_color'])->toBe('#6D5BD0');
+});
+
+test('di belakang proxy tepercaya, header X-Forwarded-Proto https membuat URL https', function () {
+    config(['kasku.trusted_proxies' => '*']);
+    TrustProxies::at('*');
+
+    $this->get('/login', ['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'kaskuai.web.id', 'X-Forwarded-Port' => '443'])
+        ->assertOk()->assertSee('https://kaskuai.web.id/login', false);
+
+    TrustProxies::flushState();
 });

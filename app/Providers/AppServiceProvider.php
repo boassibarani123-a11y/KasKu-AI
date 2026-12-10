@@ -12,6 +12,7 @@ use App\Services\Ai\Providers\NullProvider;
 use App\Services\Ai\Providers\OllamaProvider;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -39,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (filled($proxies = config('kasku.trusted_proxies'))) {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
         RateLimiter::for('ai', function (Request $request) {
             return Limit::perMinute((int) config('ai.per_minute'))->by('ai|'.($request->user()?->id ?: $request->ip()))
                 ->response(fn () => response()->json(['message' => 'Terlalu banyak permintaan AI. Tunggu sebentar.'], 429));

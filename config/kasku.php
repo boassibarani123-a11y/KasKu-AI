@@ -30,6 +30,9 @@ return [
     // (halaman Lainnya -> Kelola akun, atau `php artisan kasku:user`).
     'registration_open' => (bool) env('REGISTRATION_OPEN', false),
 
+    // Reverse proxy hosting (mis. Helipod/Cloudflare) yang meneruskan HTTPS: "*" atau daftar IP dipisah koma.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     // Registrasi service worker PWA (matikan saat debugging aset).
     'pwa' => (bool) env('PWA_ENABLED', true),
 
