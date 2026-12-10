@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->bind(OcrEngine::class, fn () => match (config('ai.ocr.driver')) {
-            'tesseract' => new TesseractOcr,
+            'tesseract' => $this->app->make(TesseractOcr::class),
             'http' => new HttpOcr,
             default => new NullOcr,
         });

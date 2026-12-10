@@ -40,7 +40,7 @@ return [
     // Aturan kata kunci tingkat 1 (gratis, tanpa model). Nama harus cocok dengan kategori default.
     'keyword_rules' => [
         'expense' => [
-            'Makan & minum' => ['makan', 'warteg', 'warung', 'nasi', 'bakso', 'mie', 'kopi', 'coffee', 'cafe', 'resto', 'ayam', 'gofood', 'grabfood', 'shopeefood', 'snack', 'jajan', 'minum', 'teh', 'starbucks', 'mcd', 'kfc', 'pizza', 'sate', 'soto', 'martabak'],
+            'Makan & minum' => ['makan', 'warteg', 'warung', 'nasi', 'bakso', 'mie', 'kopi', 'coffee', 'cafe', 'resto', 'ayam', 'gofood', 'grabfood', 'shopeefood', 'snack', 'jajan', 'minum', 'teh', 'starbucks', 'mcd', 'kfc', 'pizza', 'sate', 'soto', 'martabak', 'roti', 'bakery', 'bread', 'breadtalk', 'croissant', 'donut', 'dunkin', 'jco', 'chatime', 'boba'],
             'Transportasi' => ['gojek', 'goride', 'grab', 'maxim', 'ojek', 'ojol', 'bensin', 'pertalite', 'pertamax', 'spbu', 'parkir', 'tol', 'krl', 'mrt', 'transjakarta', 'busway', 'kereta', 'angkot', 'taksi', 'bus'],
             'Belanja' => ['indomaret', 'alfamart', 'alfamidi', 'supermarket', 'shopee', 'tokopedia', 'lazada', 'belanja', 'baju', 'sepatu', 'hypermart', 'superindo'],
             'Tagihan' => ['listrik', 'pln', 'token', 'pdam', 'air', 'wifi', 'indihome', 'internet', 'pulsa', 'kuota', 'paket data', 'kos', 'sewa', 'bpjs', 'cicilan', 'langganan'],
