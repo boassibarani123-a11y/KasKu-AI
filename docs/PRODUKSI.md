@@ -9,7 +9,7 @@ Setelah mengubah `.env` di server, jalankan `php artisan optimize` lalu `php art
 > Ringkasan prioritas
 > KasKu AI dipakai pribadi: **tidak ada pembayaran**, dan pendaftaran umum ditutup. Kamu (admin) yang membuatkan akun untuk orang lain.
 > 1. Wajib: server + domain + HTTPS, `.env` produksi, akun admin pertama, worker & cron, backup.
-> 2. Disarankan: email SMTP (untuk "lupa kata sandi"), login Google, AI di server, notifikasi pengingat, OCR, pemantauan error.
+> 2. Disarankan: email SMTP (untuk "lupa kata sandi"), AI di server, notifikasi pengingat, OCR, pemantauan error.
 
 ---
 
@@ -113,23 +113,10 @@ Di halaman yang sama kamu bisa mereset kata sandi, menonaktifkan (data tetap ada
 > Jangan jalankan `php artisan db:seed` di server: seeder membuat akun demo dengan kata sandi `password`.
 > Lupa kata sandi admin? Jalankan lagi `php artisan kasku:user emailkamu@gmail.com` untuk menggantinya.
 
-## 6. Login Google (opsional)
+## 6. Login
 
-1. Buka console.cloud.google.com → buat project "KasKu AI".
-2. **APIs & Services → OAuth consent screen**: tipe *External*, isi nama aplikasi, email dukungan, logo, domain `kasku.id`,
-   tautan Kebijakan Privasi (`https://kasku.id/kebijakan-privasi`) dan Syarat (`https://kasku.id/syarat-layanan`). Scope cukup `email`, `profile`, `openid`.
-3. **Credentials → Create credentials → OAuth client ID** → *Web application*:
-   - Authorized JavaScript origins: `https://kasku.id`
-   - Authorized redirect URIs: `https://kasku.id/auth/google/callback`
-4. Isi `.env`:
-   ```dotenv
-   GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
-   GOOGLE_CLIENT_SECRET=xxxx
-   GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
-   ```
-5. Di consent screen klik **Publish app** (selama status *Testing*, hanya akun yang didaftarkan sebagai tester yang bisa login).
-
-Login Google hanya bisa dipakai oleh email yang **sudah dibuatkan akun** oleh admin; email lain ditolak.
+Login hanya dengan email & kata sandi; login Google sudah dihapus. Hanya pemilik (akun admin dari `kasku:user --admin`)
+yang bisa menambah akun lewat **Lainnya → Kelola akun**, dan akun dari sana selalu pengguna biasa.
 
 ## 7. AI di server
 
@@ -211,7 +198,7 @@ Halaman **Kebijakan Privasi** dan **Syarat Layanan** di aplikasi masih **draf**.
 
 1. Isi semua bagian bertanda `[ … ]` di `resources/views/legal/*.blade.php`: nama badan usaha/pemilik, alamat, email dukungan, tanggal berlaku.
 2. Pastikan sesuai **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)**: tujuan pemrosesan, dasar hukum (persetujuan), hak pengguna
-   (akses, koreksi, hapus akun & data), masa simpan, pihak ketiga (penyedia email, penyedia AI, Google), dan kontak untuk permintaan data.
+   (akses, koreksi, hapus akun & data), masa simpan, pihak ketiga (penyedia email, penyedia AI), dan kontak untuk permintaan data.
 3. Karena hanya dipakai pribadi dan oleh orang yang kamu beri akun, tinjauan hukum formal tidak mendesak; tetap minta
    persetujuan orang yang kamu buatkan akun, dan jangan sebarkan datanya.
 
@@ -221,7 +208,6 @@ Halaman **Kebijakan Privasi** dan **Syarat Layanan** di aplikasi masih **draf**.
 - [ ] Akun admin dibuat dengan `kasku:user`, bisa login; `/register` mengarah ke halaman login
 - [ ] Buat akun teman dari **Kelola akun** → teman bisa login dan tidak melihat datamu
 - [ ] Lupa kata sandi → email reset sampai (jika SMTP diisi)
-- [ ] Login Google berhasil (jika diaktifkan)
 - [ ] Catat transaksi, anggaran, dompet & transfer, target tabungan, transaksi rutin (cek tercatat otomatis keesokan harinya)
 - [ ] Asisten AI menjawab; "catat makan 25rb" menghasilkan draf; scan struk terbaca
 - [ ] Laporan CSV dan PDF terunduh
@@ -238,7 +224,6 @@ Halaman **Kebijakan Privasi** dan **Syarat Layanan** di aplikasi masih **draf**.
 | `DB_*` | user MySQL yang kamu buat di server |
 | `MAIL_*` | Brevo / Mailgun / SES (langkah 3) |
 | `REGISTRATION_OPEN=false` | biarkan false; akun dibuat admin (langkah 5) |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud Console (langkah 6) |
 | `AI_DRIVER`, `ANTHROPIC_API_KEY` | console.anthropic.com (langkah 7) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | `php artisan kasku:vapid` (langkah 8) |
 | `OCR_DRIVER`, `TESSERACT_PATH` | instalasi Tesseract (langkah 9) |

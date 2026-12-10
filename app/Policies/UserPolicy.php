@@ -4,7 +4,11 @@ namespace App\Policies;
 
 use App\Models\User;
 
-/** Kelola akun: hanya admin, dan admin tidak bisa menonaktifkan/menghapus akunnya sendiri dari halaman ini. */
+/**
+ * Kelola akun: hanya pemilik (admin). Akun yang dibuat dari aplikasi selalu pengguna biasa, jadi tidak ada orang lain
+ * yang bisa menambah akun. Admin tidak bisa mengubah akunnya sendiri atau admin lain dari halaman ini, dan tidak punya
+ * akses ke data (transaksi, anggaran, target) akun mana pun selain miliknya.
+ */
 class UserPolicy
 {
     public function viewAny(User $actor): bool
@@ -19,6 +23,6 @@ class UserPolicy
 
     public function manage(User $actor, User $target): bool
     {
-        return $actor->isAdmin() && $actor->id !== $target->id;
+        return $actor->isAdmin() && $actor->id !== $target->id && ! $target->isAdmin();
     }
 }

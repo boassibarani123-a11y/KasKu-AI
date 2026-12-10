@@ -37,8 +37,7 @@ erDiagram
         string name
         string email UK
         timestamp email_verified_at
-        string password "nullable (akun Google)"
-        string google_id UK "nullable"
+        string password
         bigint current_workspace_id
         boolean is_admin "kelola akun"
         timestamp disabled_at "nullable (dinonaktifkan admin)"

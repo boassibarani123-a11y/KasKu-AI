@@ -6,8 +6,6 @@
 
     <x-auth-session-status :status="session('status')" />
 
-    <x-google-button label="Masuk dengan Google" />
-
     <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-md">
         @csrf
         <div class="flex flex-col gap-xs">

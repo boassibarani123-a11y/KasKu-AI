@@ -22,14 +22,14 @@ class UserAdminController extends Controller
         $this->authorize('viewAny', User::class);
 
         return view('admin.users', [
-            'users' => User::orderByDesc('is_admin')->orderBy('name')->get(['id', 'name', 'email', 'is_admin', 'disabled_at', 'created_at', 'google_id']),
+            'users' => User::orderByDesc('is_admin')->orderBy('name')->get(['id', 'name', 'email', 'is_admin', 'disabled_at', 'created_at']),
         ]);
     }
 
     public function store(StoreUserRequest $request, CreateAccount $create): RedirectResponse
     {
         $data = $request->validated();
-        $user = $create->handle($data['name'], $data['email'], $data['password'], $data['is_admin']);
+        $user = $create->handle($data['name'], $data['email'], $data['password']); // akun dari halaman ini selalu pengguna biasa
 
         return redirect()->route('admin.users.index')
             ->with('success', "Akun {$user->email} dibuat. Berikan email & kata sandinya ke {$user->name}; minta ganti kata sandi di Profil setelah login.");

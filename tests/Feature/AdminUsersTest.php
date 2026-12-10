@@ -139,3 +139,36 @@ test('token API akun nonaktif ditolak', function () {
 
     $this->getJson('/api/user')->assertForbidden();
 });
+
+test('akun dari halaman Kelola akun selalu pengguna biasa, walau ada is_admin di request', function () {
+    $owner = User::factory()->admin()->create();
+
+    $this->actingAs($owner)->post('/admin/users', [
+        'name' => 'Sisipan', 'email' => 'sisip@kasku.test', 'password' => 'rahasia123', 'is_admin' => '1',
+    ])->assertSessionHas('success');
+
+    $created = User::where('email', 'sisip@kasku.test')->first();
+    expect($created->isAdmin())->toBeFalse();
+
+    // Pengguna biasa tidak bisa menambah akun.
+    $this->actingAs($created)->post('/admin/users', ['name' => 'X', 'email' => 'x2@kasku.test', 'password' => 'rahasia123'])->assertForbidden();
+    $this->get('/admin/users')->assertForbidden();
+    $this->get('/admin/users')->assertDontSee('Jadikan admin');
+});
+
+test('halaman Kelola akun tidak menampilkan data keuangan pengguna dan tidak bisa mengubah admin lain', function () {
+    $owner = User::factory()->admin()->create();
+    $otherAdmin = User::factory()->admin()->create();
+    $friend = User::factory()->create();
+    Transaction::factory()->forUser($friend)->create(['note' => 'Gaji rahasia teman', 'amount' => 7654321]);
+
+    $this->actingAs($owner)->get('/admin/users')->assertOk()
+        ->assertSee($friend->email)
+        ->assertDontSee('Gaji rahasia teman')->assertDontSee('7.654.321')
+        ->assertDontSee('Jadikan admin');
+
+    $this->patch("/admin/users/{$otherAdmin->id}/status")->assertForbidden();
+    $this->patch("/admin/users/{$otherAdmin->id}/password", ['password' => 'barubaru1'])->assertForbidden();
+    $this->delete("/admin/users/{$otherAdmin->id}")->assertForbidden();
+    $this->get('/dashboard')->assertDontSee('7.654.321');
+});

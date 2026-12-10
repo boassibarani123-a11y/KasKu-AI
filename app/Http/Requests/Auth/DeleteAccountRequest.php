@@ -15,16 +15,6 @@ class DeleteAccountRequest extends FormRequest
 
     public function rules(): array
     {
-        // Akun Google tanpa password mengonfirmasi dengan mengetik "HAPUS".
-        return [
-            'password' => $this->user()->password === null
-                ? ['required', 'in:HAPUS']
-                : ['required', 'current_password'],
-        ];
-    }
-
-    public function messages(): array
-    {
-        return ['password.in' => 'Ketik HAPUS untuk mengonfirmasi.'];
+        return ['password' => ['required', 'current_password']];
     }
 }

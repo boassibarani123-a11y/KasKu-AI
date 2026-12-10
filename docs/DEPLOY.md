@@ -43,8 +43,6 @@ CACHE_STORE=database
 MAIL_MAILER=smtp                  # wajib untuk email verifikasi
 MAIL_HOST=... MAIL_USERNAME=... MAIL_PASSWORD=... MAIL_FROM_ADDRESS=no-reply@kasku.example.com
 
-GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
-GOOGLE_REDIRECT_URI=https://kasku.example.com/auth/google/callback
 
 REGISTRATION_OPEN=false           # akun dibuat admin
 
@@ -121,11 +119,10 @@ supervisorctl reread && supervisorctl update && supervisorctl start kasku-worker
 
 Menjalankan: `reminders:send` (5 menit), `recurring:run`, `scans:prune` & `imports:prune` (per jam), `queue:prune-failed` (harian).
 
-Daftar lengkap persiapan produksi (email, Google, AI, VAPID, akun admin, backup, dll.): [PRODUKSI.md](PRODUKSI.md).
+Daftar lengkap persiapan produksi (email, AI, VAPID, akun admin, backup, dll.): [PRODUKSI.md](PRODUKSI.md).
 
 ## 8. Integrasi pihak ketiga
 
-- **Google OAuth**: tambahkan redirect URI produksi dan domain di OAuth consent screen.
 
 ## 9. Setiap rilis
 

@@ -37,8 +37,7 @@ class AuthController extends Controller
     {
         $user = User::where('email', $request->validated('email'))->first();
 
-        // Akun Google tanpa password tidak bisa login lewat API dengan password.
-        if (! $user || $user->password === null || ! Hash::check($request->validated('password'), $user->password)) {
+        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 

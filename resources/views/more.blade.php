@@ -12,7 +12,7 @@
                 </div>
             </div>
             @if ($user->isAdmin())
-                <span class="badge bg-primary-soft text-on-primary-soft shrink-0">Admin</span>
+                <span class="badge bg-primary-soft text-on-primary-soft shrink-0">Pemilik</span>
             @endif
         </section>
 

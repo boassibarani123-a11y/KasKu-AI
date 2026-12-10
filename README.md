@@ -10,8 +10,9 @@ akun untuk orang lain, dan setiap akun punya data sendiri yang terpisah (multi-t
 
 ## Fitur
 
-- **Akun**: login email (Breeze) + Google (Socialite) untuk akun yang sudah ada. Pendaftaran umum ditutup
-  (`REGISTRATION_OPEN=false`); admin membuat, mereset kata sandi, menonaktifkan, atau menghapus akun di **Lainnya → Kelola akun**.
+- **Akun**: login email & kata sandi (Breeze). Pendaftaran umum ditutup (`REGISTRATION_OPEN=false`) dan **hanya pemilik**
+  yang bisa menambah akun di **Lainnya → Kelola akun** (akun yang dibuat selalu pengguna biasa). Pemilik bisa mereset kata sandi,
+  menonaktifkan, atau menghapus akun, tetapi tidak bisa melihat transaksi, saldo, anggaran, atau target akun lain.
 - **Transaksi**: CRUD pemasukan/pengeluaran, pencarian, filter tipe/kategori/tanggal, pagination.
 - **Kategori & anggaran** bulanan per kategori dengan progres dan peringatan.
 - **AI** (Ollama/Claude, lewat queue, kuota harian): kategori otomatis bertingkat, scan struk (OCR), insight beranda, asisten chat. Aplikasi tetap jalan penuh tanpa AI. → [docs/AI.md](docs/AI.md)
@@ -31,7 +32,7 @@ ERD: [docs/ERD.md](docs/ERD.md) · Deploy: [docs/DEPLOY.md](docs/DEPLOY.md) · *
 ## Stack
 
 Laravel 12 · PHP 8.2+ · Breeze (Blade) · Tailwind CSS 3 · Alpine.js · MySQL/PostgreSQL (SQLite untuk test) ·
-Queue driver database · Sanctum · Socialite · vite-plugin-pwa · Pest.
+Queue driver database · Sanctum · vite-plugin-pwa · Pest.
 
 ## Instalasi lokal
 
@@ -89,11 +90,6 @@ Push hanya jalan di `localhost` atau HTTPS.
 
 Semua konfigurasi sensitif ada di `.env` (lihat `.env.example`).
 
-### Google OAuth
-
-1. Google Cloud Console → *APIs & Services* → *Credentials* → *Create credentials* → *OAuth client ID* (Web application).
-2. *Authorized redirect URI*: `http://localhost:8000/auth/google/callback` (produksi: `https://domainmu/auth/google/callback`).
-3. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` di `.env`.
 
 ### AI (Ollama)
 

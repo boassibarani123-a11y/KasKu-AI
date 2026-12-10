@@ -4,8 +4,6 @@
         <p class="text-body-md text-muted">Mulai rapikan catatan keuangan harianmu dengan tenang.</p>
     </header>
 
-    <x-google-button label="Daftar dengan Google" />
-
     <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-md">
         @csrf
         <div class="flex flex-col gap-xs">

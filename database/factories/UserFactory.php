@@ -42,12 +42,4 @@ class UserFactory extends Factory
     {
         return $this->state(fn () => ['disabled_at' => now()]);
     }
-
-    public function google(): static
-    {
-        return $this->state(fn () => [
-            'google_id' => (string) fake()->numerify('1##################'),
-            'password' => null,
-        ]);
-    }
 }

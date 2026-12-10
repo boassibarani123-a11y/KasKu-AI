@@ -33,11 +33,10 @@ test('login API dengan kredensial benar dan salah', function () {
         ->assertUnprocessable()->assertJsonValidationErrors('email');
 });
 
-test('akun Google tanpa password tidak bisa login API', function () {
-    User::factory()->google()->create(['email' => 'g@gmail.com']);
-
-    $this->postJson('/api/login', ['email' => 'g@gmail.com', 'password' => ''])->assertUnprocessable();
-    $this->postJson('/api/login', ['email' => 'g@gmail.com', 'password' => 'apa saja'])->assertUnprocessable();
+test('login Google sudah dihapus', function () {
+    $this->get('/auth/google/redirect')->assertNotFound();
+    $this->get('/auth/google/callback')->assertNotFound();
+    $this->get('/login')->assertOk()->assertDontSee('Google');
 });
 
 test('login API dibatasi rate limit', function () {

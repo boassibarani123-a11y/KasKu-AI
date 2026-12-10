@@ -19,7 +19,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * Kolom peran & status (is_admin, disabled_at, google_id, current_workspace_id)
+     * Kolom peran & status (is_admin, disabled_at, current_workspace_id)
      * sengaja TIDAK mass assignable; diubah lewat forceFill oleh admin/perintah artisan.
      *
      * @var list<string>
@@ -36,7 +36,6 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
-        'google_id',
     ];
 
     protected function casts(): array

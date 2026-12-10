@@ -4,7 +4,7 @@
 
     <section><h2>1. Data yang kami kumpulkan</h2>
         <ul>
-            <li><strong>Akun:</strong> nama, alamat email, password (disimpan dalam bentuk hash), atau ID akun Google bila masuk dengan Google, serta foto profil Google.</li>
+            <li><strong>Akun:</strong> nama, alamat email, password (disimpan dalam bentuk hash), serta foto profil Google.</li>
             <li><strong>Data keuangan yang kamu masukkan:</strong> transaksi (nominal, tanggal, kategori, nama dompet, catatan), kategori, dan anggaran.</li>
             <li><strong>Foto struk</strong> yang kamu unggah untuk dibaca. Foto dihapus setelah transaksi disimpan; teks hasil OCR disimpan bersama data scan.</li>
             <li><strong>Riwayat Asisten AI</strong> (pertanyaan dan jawaban) serta log pemakaian AI (jenis aksi, waktu, status) untuk kuota harian.</li>
@@ -26,7 +26,6 @@
     <section><h2>3. Pihak ketiga yang memproses data</h2>
         <ul>
             <li><strong>Penyedia model AI:</strong> [server sendiri (Ollama) / Anthropic (Claude) — pilih sesuai konfigurasi produksi]. Bila memakai penyedia eksternal, potongan data di poin 2 dikirim ke penyedia tersebut untuk diproses.</li>
-            <li><strong>Google</strong> bila kamu memilih masuk dengan Google.</li>
             <li><strong>Penyedia hosting & email:</strong> [isi nama penyedia].</li>
         </ul>
     </section>

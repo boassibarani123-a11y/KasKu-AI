@@ -193,7 +193,7 @@
         </div>
         <ol class="grid grid-cols-1 md:grid-cols-3 gap-lg">
             @foreach ([
-                ['Masuk dengan akunmu', 'Login dengan email & kata sandi dari admin (atau Google bila emailnya sama). Kategori default langsung siap.'],
+                ['Masuk dengan akunmu', 'Login dengan email & kata sandi yang dibuatkan pemilik. Kategori default langsung siap.'],
                 ['Catat atau scan struk', 'Input cepat lewat tombol +, foto struk belanja, bahkan saat offline.'],
                 ['Pantau dan tanya AI', 'Lihat grafik pengeluaran, atur anggaran, dan tanyakan pola boros ke Asisten AI.'],
             ] as $i => [$title, $text])

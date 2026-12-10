@@ -16,11 +16,8 @@ class UpdatePasswordRequest extends FormRequest
 
     public function rules(): array
     {
-        // Akun Google tanpa password boleh membuat password pertama tanpa password lama.
-        $current = $this->user()->password === null ? ['nullable'] : ['required', 'current_password'];
-
         return [
-            'current_password' => $current,
+            'current_password' => ['required', 'current_password'],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ];
     }

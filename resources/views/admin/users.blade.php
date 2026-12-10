@@ -1,8 +1,8 @@
 <x-app-layout title="Kelola akun">
     <div class="max-w-3xl w-full mx-auto flex flex-col gap-lg">
         <p class="text-body-md text-muted">
-            Pendaftaran umum ditutup. Buatkan akun di sini lalu berikan email &amp; kata sandinya ke orang tersebut.
-            Setiap akun punya data sendiri yang terpisah; admin hanya mengelola akun, tidak bisa melihat transaksi orang lain.
+            Hanya kamu yang bisa menambah akun. Buatkan akun di sini lalu berikan email &amp; kata sandinya ke orang tersebut.
+            Setiap akun punya data sendiri yang terpisah: kamu hanya mengelola akunnya, tidak bisa melihat transaksi, saldo, anggaran, atau target mereka.
         </p>
 
         <section class="card flex flex-col gap-md" x-data="{ show: false }">
@@ -32,10 +32,6 @@
                     </div>
                     @error('password') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
-                <label class="flex items-center gap-sm min-h-[44px] self-end cursor-pointer">
-                    <input type="checkbox" name="is_admin" value="1" @checked(old('is_admin')) class="w-5 h-5 rounded">
-                    <span class="text-body-md text-on-surface">Jadikan admin (bisa mengelola akun)</span>
-                </label>
                 <div class="sm:col-span-2"><button class="btn-primary">Buat akun</button></div>
             </form>
         </section>
@@ -51,10 +47,10 @@
                                 @if ($self)<span class="text-label-sm text-muted font-normal">(kamu)</span>@endif
                             </p>
                             <p class="text-body-md text-muted truncate">{{ $u->email }}</p>
-                            <p class="text-label-sm text-muted">Dibuat {{ $u->created_at?->translatedFormat('d M Y') }}@if ($u->google_id) · terhubung Google @endif</p>
+                            <p class="text-label-sm text-muted">Dibuat {{ $u->created_at?->translatedFormat('d M Y') }}</p>
                         </div>
                         <div class="flex flex-wrap gap-xs justify-end shrink-0">
-                            @if ($u->is_admin)<span class="badge bg-primary-soft text-on-primary-soft">Admin</span>@endif
+                            @if ($u->is_admin)<span class="badge bg-primary-soft text-on-primary-soft">Pemilik</span>@endif
                             @if ($u->disabled_at)
                                 <span class="badge bg-expense-soft text-on-expense-soft">Nonaktif</span>
                             @else
@@ -63,7 +59,7 @@
                         </div>
                     </div>
 
-                    @unless ($self)
+                    @if (! $self && ! $u->is_admin)
                         <div class="flex flex-wrap gap-sm">
                             <button type="button" class="btn-secondary min-h-[36px] text-label-md" @click="reset = !reset">
                                 <x-icon name="key" class="text-[18px]" />Reset kata sandi
@@ -86,9 +82,9 @@
                             </div>
                             <button class="btn-primary">Simpan</button>
                         </form>
-                    @else
+                    @elseif ($self)
                         <p class="text-label-sm text-muted">Ganti kata sandimu sendiri di <a href="{{ route('profile.edit') }}" class="text-primary hover:underline">Profil & keamanan</a>.</p>
-                    @endunless
+                    @endif
                 </article>
             @endforeach
         </section>
