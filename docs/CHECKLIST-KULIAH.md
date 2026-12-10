@@ -2,8 +2,8 @@
 
 | # | Ketentuan | Status | Bukti |
 |---|---|---|---|
-| 1 | Laravel Breeze (login/register) | ✅ | `routes/auth.php`, `resources/views/auth/*`, test `tests/Feature/Auth/*` |
-| 2 | Hanya user login yang boleh akses fitur utama | ✅ | Grup middleware `auth`, `verified`, `access` di `routes/web.php`; API `auth:sanctum` |
+| 1 | Laravel Breeze (login/register) | ✅ | `routes/auth.php`, `resources/views/auth/*`, test `tests/Feature/Auth/*`. Halaman register tetap ada; aktifkan dengan `REGISTRATION_OPEN=true` (default ditutup, akun dibuat admin) |
+| 2 | Hanya user login yang boleh akses fitur utama | ✅ | Grup middleware `auth`, `verified` (+ akun aktif) di `routes/web.php`; API `auth:sanctum` |
 | 3 | Entitas utama `transactions` ≥ 4 kolom data + `user_id` + timestamps | ✅ | Migrasi `2026_12_03_100200_create_transactions_table.php`: `type`, `amount`, `transaction_date`, `wallet`, `note`, `category_id`, `source` + `user_id` + `timestamps` (`user_id` tetap ada di samping `workspace_id`) |
 | 4 | CRUD lengkap (index, create, store, edit, update, destroy) | ✅ | `TransactionController`, `Route::resource('transactions')`, test `TransactionCrudTest` |
 | 5 | Index punya search bar + pagination | ✅ | `resources/views/transactions/index.blade.php` (cari catatan/dompet/kategori, filter tipe/kategori/tanggal, 15 per halaman) |

@@ -8,7 +8,7 @@ Ploi, cPanel dengan SSH) mengikuti langkah yang sama.
 - PHP 8.2+ dengan ekstensi: `bcmath ctype curl fileinfo gd mbstring openssl pdo_mysql tokenizer xml zip intl`
 - Composer 2, Node 20+ (hanya untuk build aset; bisa juga build di CI lalu unggah `public/build` + `public/sw.js`)
 - MySQL 8 / MariaDB 10.6+ (atau PostgreSQL 15+)
-- HTTPS wajib (service worker PWA, cookie aman, webhook Midtrans)
+- HTTPS wajib (service worker PWA, notifikasi push, cookie aman)
 - Supervisor untuk queue worker, cron untuk scheduler
 - Opsional: Ollama (server terpisah dengan RAM ≥ 8 GB) dan Tesseract (`apt install tesseract-ocr tesseract-ocr-ind`)
 
@@ -46,8 +46,7 @@ MAIL_HOST=... MAIL_USERNAME=... MAIL_PASSWORD=... MAIL_FROM_ADDRESS=no-reply@kas
 GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
 GOOGLE_REDIRECT_URI=https://kasku.example.com/auth/google/callback
 
-MIDTRANS_SERVER_KEY=... MIDTRANS_CLIENT_KEY=...
-MIDTRANS_IS_PRODUCTION=false      # ubah ke true hanya setelah uji sandbox selesai
+REGISTRATION_OPEN=false           # akun dibuat admin
 
 AI_DRIVER=ollama                  # atau claude / none
 OLLAMA_BASE_URL=http://10.0.0.5:11434/v1   # jaringan privat, jangan buka Ollama ke internet
@@ -120,14 +119,12 @@ supervisorctl reread && supervisorctl update && supervisorctl start kasku-worker
 * * * * * www-data cd /var/www/kasku && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Menjalankan: `reminders:send` (5 menit), `orders:expire-stale` (15 menit), `recurring:run`, `scans:prune` & `imports:prune` (per jam), `queue:prune-failed` (harian).
+Menjalankan: `reminders:send` (5 menit), `recurring:run`, `scans:prune` & `imports:prune` (per jam), `queue:prune-failed` (harian).
 
-Daftar lengkap persiapan produksi (email, Midtrans, Google, AI, VAPID, backup, dll.): [PRODUKSI.md](PRODUKSI.md).
+Daftar lengkap persiapan produksi (email, Google, AI, VAPID, akun admin, backup, dll.): [PRODUKSI.md](PRODUKSI.md).
 
 ## 8. Integrasi pihak ketiga
 
-- **Midtrans**: set Notification URL `https://kasku.example.com/payments/midtrans/notification`; uji alur sandbox
-  (lihat [MIDTRANS.md](MIDTRANS.md)) sebelum `MIDTRANS_IS_PRODUCTION=true` dan memakai server key produksi.
 - **Google OAuth**: tambahkan redirect URI produksi dan domain di OAuth consent screen.
 
 ## 9. Setiap rilis
@@ -147,7 +144,7 @@ php artisan up
 
 - [ ] `APP_DEBUG=false`, HTTPS aktif, `SESSION_SECURE_COOKIE=true`
 - [ ] Email verifikasi terkirim (SMTP)
-- [ ] Webhook Midtrans sandbox lulus: bayar, pending, expire, notifikasi ganda
+- [ ] Akun admin dibuat dengan `php artisan kasku:user email --admin` (jangan jalankan seeder demo)
 - [ ] Queue worker & cron berjalan (`php artisan queue:monitor database:default`, cek `storage/logs`)
 - [ ] Backup database harian + uji restore
 - [ ] Halaman legal sudah ditinjau dan bagian `[ … ]` diisi, `SUPPORT_EMAIL` diisi

@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Order;
+use App\Actions\CreateAccount;
 use App\Models\ReceiptScan;
 use App\Models\Transaction;
 use App\Models\User;
@@ -8,23 +8,50 @@ use App\Services\Push\PushNotifier;
 use App\Services\Push\VapidKeys;
 use App\Services\RecurringRunner;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /*
 | Perintah pemeliharaan. Jalankan scheduler di server: * * * * * php artisan schedule:run
 */
 
-Artisan::command('orders:expire-stale {--grace=30 : Menit toleransi setelah expires_at}', function () {
-    // Order pending yang lewat batas waktu Snap ditandai expired. Jika Midtrans ternyata mengirim
-    // settlement belakangan, webhook tetap bisa mengubahnya menjadi paid (expired -> paid diizinkan).
-    $count = Order::where('status', Order::PENDING)
-        ->whereNotNull('expires_at')
-        ->where('expires_at', '<', now()->subMinutes((int) $this->option('grace')))
-        ->update(['status' => Order::EXPIRED, 'updated_at' => now()]);
+Artisan::command('kasku:user {email : Email akun} {--name= : Nama tampilan} {--admin : Jadikan admin} {--password= : Kata sandi (kosongkan untuk diketik tersembunyi)}', function (CreateAccount $create) {
+    // Membuat akun (atau mengganti kata sandi akun yang sudah ada). Pendaftaran publik ditutup,
+    // jadi akun admin pertama dibuat lewat perintah ini.
+    $email = strtolower(trim($this->argument('email')));
+    if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $this->error('Email tidak valid.');
 
-    $this->info("{$count} order pending ditandai expired.");
-})->purpose('Tandai order pending yang kedaluwarsa sebagai expired');
+        return 1;
+    }
+
+    $password = $this->option('password') ?: $this->secret('Kata sandi (min. 8 karakter)');
+    if (! is_string($password) || mb_strlen($password) < 8) {
+        $this->error('Kata sandi minimal 8 karakter.');
+
+        return 1;
+    }
+
+    $user = User::where('email', $email)->first();
+    if ($user) {
+        $user->forceFill([
+            'password' => Hash::make($password),
+            'is_admin' => $this->option('admin') ? true : $user->is_admin,
+            'disabled_at' => null,
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ])->save();
+        $this->info("Akun {$email} diperbarui".($user->is_admin ? ' (admin).' : '.'));
+
+        return 0;
+    }
+
+    $user = $create->handle($this->option('name') ?: Str::before($email, '@'), $email, $password, (bool) $this->option('admin'));
+    $this->info("Akun {$email} dibuat".($user->is_admin ? ' sebagai admin.' : '.'));
+
+    return 0;
+})->purpose('Buat akun baru atau ganti kata sandi akun (pendaftaran publik ditutup)');
 
 Artisan::command('scans:prune {--hours=24}', function () {
     // Foto struk yang tidak pernah disimpan sebagai transaksi dihapus (privasi).
@@ -105,7 +132,6 @@ Artisan::command('reminders:send', function (PushNotifier $notifier) {
 
 Schedule::command('reminders:send')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('recurring:run')->hourly()->withoutOverlapping();
-Schedule::command('orders:expire-stale')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('scans:prune')->hourly()->withoutOverlapping();
 Schedule::command('imports:prune')->hourly()->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=168')->daily();

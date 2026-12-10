@@ -19,7 +19,7 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Daftar manual. Trial belum dimulai sampai email terverifikasi.
+     * Daftar manual (hanya jika REGISTRATION_OPEN=true; defaultnya akun dibuat admin).
      */
     public function store(RegisterRequest $request): RedirectResponse
     {

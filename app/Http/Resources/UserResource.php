@@ -19,12 +19,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'email_verified' => $this->hasVerifiedEmail(),
             'workspace_id' => $this->current_workspace_id,
-            'access' => [
-                'has_access' => $this->hasAccess(),
-                'on_trial' => $this->onTrial(),
-                'trial_ends_at' => $this->trial_ends_at?->toIso8601String(),
-                'lifetime' => $this->hasLifetime(),
-            ],
+            'is_admin' => $this->isAdmin(),
         ];
     }
 }

@@ -7,26 +7,20 @@ use Illuminate\Support\Str;
 
 /* ---------- Landing & demo ---------- */
 
-test('landing publik menampilkan hero, demo, fitur, cara kerja, harga, FAQ, dan footer legal', function () {
+test('landing publik menampilkan hero, demo, fitur, cara kerja, FAQ, dan footer legal tanpa harga', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('Tahu ke mana uangmu pergi')
         ->assertSee('x-data="kaskuDemo"', false)
         ->assertSee('id="fitur"', false)
         ->assertSee('id="cara-kerja"', false)
-        ->assertSee('id="harga"', false)
         ->assertSee('id="faq"', false)
-        ->assertSee('Coba gratis 3 hari')
-        ->assertSee(route('register'), false)
+        ->assertSee(route('login'), false)
+        ->assertDontSee('id="harga"', false)
+        ->assertDontSee('Coba gratis')->assertDontSee('Sekali bayar')
+        ->assertDontSee(route('register'), false)
         ->assertSee(route('legal.privacy'), false)
-        ->assertSee(route('legal.terms'), false)
-        ->assertSee(route('legal.refund'), false);
-});
-
-test('harga dan lama trial di landing dibaca dari config, bukan hardcode', function () {
-    config(['billing.price' => 35000, 'billing.trial_days' => 5]);
-
-    $this->get('/')->assertSee('Rp 35.000')->assertSee('Coba gratis 5 hari')->assertDontSee('Rp 29.000');
+        ->assertSee(route('legal.terms'), false);
 });
 
 test('landing tidak memakai harga coret palsu', function () {
@@ -56,14 +50,14 @@ test('halaman legal tersedia dan jelas ditandai draf yang perlu ditinjau', funct
 })->with([
     ['legal.privacy', 'Kebijakan Privasi'],
     ['legal.terms', 'Syarat Layanan'],
-    ['legal.refund', 'Kebijakan Refund'],
 ]);
 
-test('syarat layanan mendefinisikan lifetime sebagai selama layanan beroperasi', function () {
-    $this->get(route('legal.terms'))->assertSee('selama layanan KasKu AI beroperasi', false);
+test('syarat layanan menyatakan pemakaian pribadi tanpa biaya', function () {
+    $this->get(route('legal.terms'))->assertSee('pemakaian pribadi')->assertSee('tanpa langganan atau pembayaran');
 });
 
-test('halaman daftar menautkan syarat dan privasi', function () {
+test('halaman daftar (bila dibuka) menautkan syarat dan privasi', function () {
+    config(['kasku.registration_open' => true]);
     $this->get('/register')->assertSee(route('legal.terms'), false)->assertSee(route('legal.privacy'), false);
 });
 
@@ -160,12 +154,12 @@ test('sinkron offline divalidasi seperti input biasa', function () {
     expect(Transaction::withoutGlobalScopes()->count())->toBe(0);
 });
 
-test('sinkron offline butuh login dan akses aktif', function () {
+test('sinkron offline butuh login dan akun aktif', function () {
     $this->postJson('/transactions/sync', offlinePayload())->assertUnauthorized();
 
-    $this->actingAs(User::factory()->trialExpired()->create())
+    $this->actingAs(User::factory()->disabled()->create())
         ->postJson('/transactions/sync', offlinePayload())
-        ->assertStatus(402);
+        ->assertForbidden();
 
     expect(Transaction::withoutGlobalScopes()->count())->toBe(0);
 });

@@ -35,9 +35,6 @@
         </p>
     </form>
 
-    <p class="text-label-sm text-on-primary-soft text-center bg-primary-soft px-md py-sm rounded-md">
-        Trial {{ config('billing.trial_days') }} hari dimulai setelah email terverifikasi. Tanpa kartu kredit.
-    </p>
     <p class="text-body-md text-muted text-center">
         Sudah punya akun? <a href="{{ route('login') }}" class="text-label-md text-primary hover:underline">Masuk di sini</a>
     </p>

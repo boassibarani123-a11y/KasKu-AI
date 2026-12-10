@@ -36,6 +36,10 @@
     </form>
 
     <p class="text-body-md text-muted text-center">
-        Belum punya akun? <a href="{{ route('register') }}" class="text-label-md text-primary hover:underline">Daftar di sini</a>
+        @if (config('kasku.registration_open'))
+            Belum punya akun? <a href="{{ route('register') }}" class="text-label-md text-primary hover:underline">Daftar di sini</a>
+        @else
+            Belum punya akun? Minta admin KasKu membuatkan akun untukmu.
+        @endif
     </p>
 </x-guest-layout>

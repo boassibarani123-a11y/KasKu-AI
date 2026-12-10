@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Category;
-use App\Models\Order;
 use App\Models\ReceiptScan;
 use App\Models\Transaction;
 use App\Models\User;
@@ -269,24 +268,10 @@ test('laporan PDF bulanan berisi data workspace sendiri saja', function () {
 test('impor dan laporan butuh login dan akses aktif', function () {
     $this->get('/reports')->assertRedirect('/login');
     $this->get('/imports/create')->assertRedirect('/login');
-    $this->actingAs(User::factory()->trialExpired()->create())->get('/reports')->assertRedirect(route('upgrade'));
+    $this->actingAs(User::factory()->disabled()->create())->get('/reports')->assertRedirect(route('login'));
 });
 
 /* ---------- Perintah terjadwal ---------- */
-
-test('orders:expire-stale hanya menandai order pending yang lewat batas', function () {
-    $user = User::factory()->create();
-    $stale = Order::factory()->for($user)->create(['expires_at' => now()->subHours(2)]);
-    $fresh = Order::factory()->for($user)->create(['expires_at' => now()->addHour()]);
-    $paid = Order::factory()->for($user)->create(['expires_at' => now()->subHours(2)]);
-    $paid->forceFill(['status' => Order::PAID, 'paid_at' => now()])->save();
-
-    $this->artisan('orders:expire-stale')->assertSuccessful();
-
-    expect($stale->fresh()->status)->toBe(Order::EXPIRED)
-        ->and($fresh->fresh()->status)->toBe(Order::PENDING)
-        ->and($paid->fresh()->status)->toBe(Order::PAID);
-});
 
 test('scans:prune menghapus scan lama yang tidak disimpan beserta fotonya', function () {
     $user = User::factory()->create();

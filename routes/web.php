@@ -6,9 +6,7 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImportController;
-use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OfflineSyncController;
-use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReceiptScanController;
 use App\Http\Controllers\RecurringTransactionController;
@@ -16,8 +14,9 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransactionController;
-use App\Http\Controllers\UpgradeController;
+use App\Http\Controllers\UserAdminController;
 use App\Http\Controllers\WalletController;
+use App\Http\Middleware\EnsureAccountActive;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -30,7 +29,6 @@ Route::view('/', 'welcome')->name('home');
 // Halaman legal (draf, perlu ditinjau manusia) dan halaman offline PWA.
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('legal.privacy');
 Route::view('/syarat-layanan', 'legal.terms')->name('legal.terms');
-Route::view('/kebijakan-refund', 'legal.refund')->name('legal.refund');
 // Tanpa sesi/cookie: halaman ini di-precache service worker, jadi tidak boleh membawa data sesi siapa pun.
 Route::view('/offline', 'offline', ['static' => true])->name('offline')->withoutMiddleware([
     StartSession::class,
@@ -38,10 +36,11 @@ Route::view('/offline', 'offline', ['static' => true])->name('offline')->without
     ValidateCsrfToken::class,
     AddQueuedCookiesToResponse::class,
     EncryptCookies::class,
+    EnsureAccountActive::class,
 ]);
 
-// Fitur utama: wajib login, email terverifikasi, dan punya akses (trial/lifetime).
-Route::middleware(['auth', 'verified', 'access'])->group(function () {
+// Fitur utama: wajib login dengan email terverifikasi (akun dibuat admin sudah terverifikasi).
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/transactions/sync', OfflineSyncController::class)->middleware('throttle:60,1')->name('transactions.sync');
     Route::resource('transactions', TransactionController::class)->except('show');
@@ -99,18 +98,14 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
     Route::post('/settings/push/test', [SettingsController::class, 'test'])->middleware('throttle:5,1')->name('settings.push.test');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/upgrade', [UpgradeController::class, 'show'])->name('upgrade');
-    Route::post('/payments', [PaymentController::class, 'checkout'])->middleware('throttle:10,1')->name('payments.checkout');
-    Route::get('/payments/{order}', [PaymentController::class, 'show'])->name('payments.show');
-    Route::get('/payments/{order}/status', [PaymentController::class, 'status'])->middleware('throttle:60,1')->name('payments.status');
-    Route::post('/payments/{order}/refresh', [PaymentController::class, 'refresh'])->middleware('throttle:10,1')->name('payments.refresh');
+// Kelola akun (khusus admin): buat akun untuk orang lain, reset kata sandi, nonaktifkan, hapus.
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/users', [UserAdminController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserAdminController::class, 'store'])->middleware('throttle:20,1')->name('users.store');
+    Route::patch('/users/{user}/password', [UserAdminController::class, 'resetPassword'])->middleware('throttle:20,1')->name('users.password');
+    Route::patch('/users/{user}/status', [UserAdminController::class, 'toggle'])->name('users.toggle');
+    Route::delete('/users/{user}', [UserAdminController::class, 'destroy'])->name('users.destroy');
 });
-
-// Webhook Midtrans (dikecualikan dari CSRF di bootstrap/app.php).
-Route::post('/payments/midtrans/notification', MidtransWebhookController::class)
-    ->middleware('throttle:120,1')
-    ->name('payments.notification');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

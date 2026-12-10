@@ -4,25 +4,26 @@ Base URL lokal: `http://localhost:8000/api`. Semua request dan respons memakai J
 Kirim header `Accept: application/json`. Endpoint terlindungi memakai token Sanctum:
 `Authorization: Bearer <token>`.
 
-> **Akun untuk pengujian (dari seeder):** `demo@kasku.test` / `password`, berlisensi seumur hidup.
-> Akun baru dari `/api/register` mendapat token, tetapi baru bisa mengakses `/api/transactions`
-> setelah emailnya diverifikasi (trial 3 hari dimulai saat verifikasi).
+> **Akun untuk pengujian (dari seeder):** `demo@kasku.test` / `password` (admin).
+> Pendaftaran umum ditutup secara default: `/api/register` membalas `403` kecuali `REGISTRATION_OPEN=true`.
+> Akun baru dari register baru bisa mengakses `/api/transactions` setelah emailnya diverifikasi;
+> akun yang dibuat admin langsung terverifikasi.
 
 ## Ringkasan
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| POST | `/api/register` | – | Daftar akun, mengembalikan token |
+| POST | `/api/register` | – | Daftar akun, mengembalikan token (hanya bila `REGISTRATION_OPEN=true`) |
 | POST | `/api/login` | – | Masuk, mengembalikan token |
 | POST | `/api/logout` | Bearer | Mencabut token yang sedang dipakai |
-| GET | `/api/user` | Bearer | Profil + status akses (trial/lifetime) |
+| GET | `/api/user` | Bearer | Profil (termasuk `is_admin`) |
 | GET | `/api/transactions` | Bearer + akses | Daftar transaksi (search, filter, pagination) |
 | POST | `/api/transactions` | Bearer + akses | Membuat transaksi |
 | GET | `/api/transactions/{id}` | Bearer + akses | Detail transaksi |
 | PUT | `/api/transactions/{id}` | Bearer + akses | Memperbarui transaksi (boleh sebagian kolom) |
 | DELETE | `/api/transactions/{id}` | Bearer + akses | Menghapus transaksi |
 
-"Akses" = email terverifikasi **dan** (trial masih berlaku **atau** lisensi seumur hidup).
+"Akses" = email terverifikasi **dan** akun tidak dinonaktifkan admin.
 
 ## Kode status
 
@@ -30,8 +31,7 @@ Kirim header `Accept: application/json`. Endpoint terlindungi memakai token Sanc
 |---|---|
 | 200 / 201 | Berhasil / data dibuat |
 | 401 | Token tidak ada atau tidak valid |
-| 402 | Trial habis, perlu upgrade (`upgrade_url` disertakan) |
-| 403 | Email belum terverifikasi |
+| 403 | Email belum terverifikasi, akun dinonaktifkan, atau pendaftaran ditutup |
 | 404 | Data tidak ditemukan, **termasuk data milik workspace lain** |
 | 422 | Validasi gagal (`errors` per kolom) |
 | 429 | Terlalu banyak request (login/daftar: 5/menit per email; API: 60/menit per user) |
@@ -48,8 +48,7 @@ Respons `201`:
 { "message": "Pendaftaran berhasil. Verifikasi email dulu; ...",
   "token": "1|xxxxxxxx", "token_type": "Bearer",
   "user": { "id": 4, "name": "Raka", "email": "raka@example.com", "email_verified": false,
-            "workspace_id": 4, "access": { "has_access": false, "on_trial": false,
-            "trial_ends_at": null, "lifetime": false } } }
+            "workspace_id": 4, "is_admin": false } }
 ```
 
 ### POST /api/login
@@ -123,21 +122,21 @@ curl -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
   "http://localhost:8000/api/transactions?q=kopi&per_page=5"
 ```
 
-## Endpoint web pembayaran (bukan bagian API kuliah)
+## Endpoint web kelola akun (khusus admin, sesi login + CSRF)
 
 | Method | Path | Keterangan |
 |---|---|---|
-| POST | `/payments` | Membuat order + Snap token (sesi login, CSRF) |
-| GET | `/payments/{order_code}` | Halaman status (dibaca dari database) |
-| GET | `/payments/{order_code}/status` | Status JSON untuk polling |
-| POST | `/payments/{order_code}/refresh` | Cek status ke Midtrans dari server |
-| POST | `/payments/midtrans/notification` | Webhook Midtrans (tanpa CSRF, wajib signature valid) |
+| GET | `/admin/users` | Daftar akun + form buat akun |
+| POST | `/admin/users` | Buat akun (`name`, `email`, `password` min. 8, `is_admin`); langsung terverifikasi |
+| PATCH | `/admin/users/{user}/password` | Reset kata sandi (`password`); token API & sesi lama dicabut |
+| PATCH | `/admin/users/{user}/status` | Nonaktifkan / aktifkan kembali (data tetap ada) |
+| DELETE | `/admin/users/{user}` | Hapus akun beserta workspace & datanya |
 
-Detail alur dan setup sandbox: [MIDTRANS.md](MIDTRANS.md).
+Admin tidak bisa mengubah akunnya sendiri lewat halaman ini, dan tidak punya akses ke transaksi pengguna lain.
 
 ## Endpoint web AI (sesi login, bukan bagian API kuliah)
 
-Semua butuh login + email terverifikasi + akses (trial/lifetime). Endpoint yang memakai model
+Semua butuh login + email terverifikasi + akun aktif. Endpoint yang memakai model
 dibatasi `throttle:ai` (default 6/menit) dan kuota harian (default 20 aksi/user).
 
 | Method | Path | Keterangan |
@@ -162,7 +161,7 @@ Detail arsitektur: [AI.md](AI.md).
 | Method | Path | Keterangan |
 |---|---|---|
 | GET | `/` | Landing page + demo interaktif (100% di browser, tanpa API) |
-| GET | `/kebijakan-privasi`, `/syarat-layanan`, `/kebijakan-refund` | Halaman legal (DRAF, perlu ditinjau) |
+| GET | `/kebijakan-privasi`, `/syarat-layanan` | Halaman legal (DRAF, perlu ditinjau) |
 | GET | `/offline` | Fallback PWA; dilayani tanpa sesi/cookie karena di-precache |
 | POST | `/transactions/sync` | Sinkron transaksi yang dicatat offline (sesi login + CSRF, JSON). Wajib `client_ref` (UUID); idempotent: 201 baru, 200 jika sudah ada |
 

@@ -4,12 +4,21 @@ use App\Models\Transaction;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 
-test('register API membuat akun dan mengembalikan token', function () {
+test('register API ditolak saat pendaftaran ditutup (default)', function () {
+    $this->postJson('/api/register', [
+        'name' => 'Raka', 'email' => 'raka@example.com',
+        'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
+    ])->assertForbidden();
+    expect(User::where('email', 'raka@example.com')->exists())->toBeFalse();
+});
+
+test('register API membuat akun dan mengembalikan token bila pendaftaran dibuka', function () {
+    config(['kasku.registration_open' => true]);
     $this->postJson('/api/register', [
         'name' => 'Raka', 'email' => 'RAKA@example.com',
         'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
     ])->assertCreated()
-        ->assertJsonStructure(['message', 'token', 'token_type', 'user' => ['id', 'email', 'access']])
+        ->assertJsonStructure(['message', 'token', 'token_type', 'user' => ['id', 'email', 'is_admin']])
         ->assertJsonPath('user.email', 'raka@example.com')
         ->assertJsonPath('user.email_verified', false);
 });
@@ -115,10 +124,17 @@ test('transaksi workspace lain mengembalikan 404 di semua endpoint', function ()
     expect(Transaction::withoutGlobalScopes()->find($tx->id)->amount)->toBe($tx->amount);
 });
 
-test('API menolak email belum terverifikasi (403) dan trial habis (402)', function () {
+test('API menolak email belum terverifikasi dan akun nonaktif (403)', function () {
     Sanctum::actingAs(User::factory()->unverified()->create());
     $this->getJson('/api/transactions')->assertForbidden();
 
-    Sanctum::actingAs(User::factory()->trialExpired()->create());
-    $this->getJson('/api/transactions')->assertStatus(402);
+    Sanctum::actingAs(User::factory()->disabled()->create());
+    $this->getJson('/api/transactions')->assertForbidden()->assertJsonPath('message', 'Akun ini dinonaktifkan. Hubungi admin.');
+});
+
+test('akun nonaktif tidak bisa login API', function () {
+    User::factory()->disabled()->create(['email' => 'off@kasku.test']);
+
+    $this->postJson('/api/login', ['email' => 'off@kasku.test', 'password' => 'password'])
+        ->assertUnprocessable()->assertJsonValidationErrors('email');
 });

@@ -1,6 +1,8 @@
 <?php
 
-use App\Http\Middleware\EnsureHasAccess;
+use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureRegistrationOpen;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,10 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'access' => EnsureHasAccess::class,
+            'active' => EnsureAccountActive::class,
+            'admin' => EnsureAdmin::class,
+            'registration.open' => EnsureRegistrationOpen::class,
         ]);
+        // Akun yang dinonaktifkan admin dikeluarkan dari semua halaman web.
+        $middleware->web(append: EnsureAccountActive::class);
         $middleware->throttleApi('api');
-        $middleware->validateCsrfTokens(except: ['payments/midtrans/notification']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Semua error di /api/* dibalas JSON.

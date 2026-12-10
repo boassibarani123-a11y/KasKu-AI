@@ -7,9 +7,9 @@ Semua nilai rahasia disimpan di file `.env` di server, **jangan** di-commit ke G
 Setelah mengubah `.env` di server, jalankan `php artisan optimize` lalu `php artisan queue:restart`.
 
 > Ringkasan prioritas
-> 1. Wajib sebelum ada pengguna sungguhan: server + domain + HTTPS, `.env` produksi, email SMTP, worker & cron, backup, tinjauan legal.
-> 2. Wajib sebelum menerima uang: Midtrans produksi.
-> 3. Opsional tapi disarankan: login Google, AI di server, notifikasi pengingat, OCR, pemantauan error.
+> KasKu AI dipakai pribadi: **tidak ada pembayaran**, dan pendaftaran umum ditutup. Kamu (admin) yang membuatkan akun untuk orang lain.
+> 1. Wajib: server + domain + HTTPS, `.env` produksi, akun admin pertama, worker & cron, backup.
+> 2. Disarankan: email SMTP (untuk "lupa kata sandi"), login Google, AI di server, notifikasi pengingat, OCR, pemantauan error.
 
 ---
 
@@ -58,7 +58,8 @@ Jangan jalankan `db:seed` di produksi kecuali seeder kategori default (seeder de
 
 ## 3. Email (verifikasi akun & reset kata sandi)
 
-Saat ini `MAIL_MAILER=log`, jadi email hanya ditulis ke `storage/logs`. Pengguna sungguhan **tidak bisa verifikasi akun** sebelum ini diganti.
+Saat ini `MAIL_MAILER=log`, jadi email hanya ditulis ke `storage/logs`. Akun yang dibuat admin sudah terverifikasi, jadi
+aplikasi tetap bisa dipakai tanpa SMTP; yang tidak jalan hanya fitur **"Lupa kata sandi"** (sebagai gantinya, admin bisa mereset kata sandi).
 
 Pilihan layanan (semuanya punya paket gratis untuk awal): **Brevo** (300 email/hari), **Mailgun**, **Resend**, **Amazon SES**, atau SMTP Gmail/Google Workspace (bukan untuk volume besar).
 
@@ -77,11 +78,11 @@ Contoh dengan Brevo:
    MAIL_FROM_NAME="KasKu AI"
    ```
 4. Uji: `php artisan tinker --execute="Mail::raw('Tes KasKu', fn (\$m) => \$m->to('emailkamu@gmail.com')->subject('Tes'));"`
-   lalu daftar akun baru dan pastikan email verifikasi sampai.
+   lalu coba "Lupa kata sandi" di halaman login dan pastikan emailnya sampai.
 
 ## 4. Queue worker dan scheduler (cron)
 
-Tanpa ini: AI, scan struk, kategorisasi otomatis, transaksi rutin, pengingat, dan kedaluwarsa order **tidak berjalan**.
+Tanpa ini: AI, scan struk, kategorisasi otomatis, transaksi rutin, dan pengingat **tidak berjalan**.
 
 1. **Worker (Supervisor)**: buat `/etc/supervisor/conf.d/kasku-worker.conf` sesuai [DEPLOY.md](DEPLOY.md) bagian 6
    (`--timeout=300`, `stopwaitsecs=310`), lalu:
@@ -92,27 +93,25 @@ Tanpa ini: AI, scan struk, kategorisasi otomatis, transaksi rutin, pengingat, da
    ```cron
    * * * * * cd /var/www/kasku && php artisan schedule:run >> /dev/null 2>&1
    ```
-3. Cek: `php artisan schedule:list` menampilkan `reminders:send`, `recurring:run`, `orders:expire-stale`, `scans:prune`, `imports:prune`, `queue:prune-failed`.
+3. Cek: `php artisan schedule:list` menampilkan `reminders:send`, `recurring:run`, `scans:prune`, `imports:prune`, `queue:prune-failed`.
 4. Setiap rilis kode baru: `php artisan queue:restart` (worker lama memakai kode lama sampai di-restart).
 
-## 5. Midtrans produksi (sebelum menerima uang sungguhan)
+## 5. Akun admin pertama dan akun untuk orang lain
 
-1. Daftar/aktifkan akun **Midtrans Production** di dashboard.midtrans.com. Lengkapi data usaha, KTP/NPWP, rekening pencairan; tunggu verifikasi (beberapa hari kerja).
-2. Selesaikan uji sandbox dulu (lihat [MIDTRANS.md](MIDTRANS.md)): bayar sukses, pending, expire, dan notifikasi ganda.
-3. Di dashboard **Production** → **Settings → Access Keys**: salin *Server Key* dan *Client Key*.
-4. **Settings → Configuration → Payment Notification URL**:
-   `https://kasku.id/payments/midtrans/notification`
-   (harus HTTPS dan bisa diakses publik; server memverifikasi signature, mencocokkan order dan nominal, dan idempotent).
-5. Isi `.env`:
-   ```dotenv
-   MIDTRANS_SERVER_KEY=Mid-server-xxxx
-   MIDTRANS_CLIENT_KEY=Mid-client-xxxx
-   MIDTRANS_IS_PRODUCTION=true
-   ```
-6. Tentukan harga final di `.env` (`BILLING_PRICE`) atau `config/billing.php`.
-7. Lakukan 1 transaksi nyata nominal kecil dari HP sendiri, pastikan status akun berubah lifetime **setelah webhook masuk**, bukan setelah redirect.
+Pendaftaran umum ditutup (`REGISTRATION_OPEN=false`), jadi akun pertama dibuat dari terminal server:
 
-> Aplikasi tidak pernah menyimpan kredensial bank/e-wallet pengguna; pembayaran sepenuhnya di halaman Midtrans.
+```bash
+php artisan kasku:user emailkamu@gmail.com --name="Nama Kamu" --admin
+```
+
+Ketik kata sandi (min. 8 karakter) saat diminta. Setelah itu login di `https://kasku.id/login`.
+
+Untuk orang lain: buka **Lainnya → Kelola akun** → isi nama, email, dan kata sandi awal → **Buat akun**, lalu kirim email &
+kata sandinya ke orang tersebut lewat jalur pribadi (bukan grup). Minta mereka mengganti kata sandi di **Profil & keamanan**.
+Di halaman yang sama kamu bisa mereset kata sandi, menonaktifkan (data tetap ada), atau menghapus akun.
+
+> Jangan jalankan `php artisan db:seed` di server: seeder membuat akun demo dengan kata sandi `password`.
+> Lupa kata sandi admin? Jalankan lagi `php artisan kasku:user emailkamu@gmail.com` untuk menggantinya.
 
 ## 6. Login Google (opsional)
 
@@ -129,6 +128,8 @@ Tanpa ini: AI, scan struk, kategorisasi otomatis, transaksi rutin, pengingat, da
    GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
    ```
 5. Di consent screen klik **Publish app** (selama status *Testing*, hanya akun yang didaftarkan sebagai tester yang bisa login).
+
+Login Google hanya bisa dipakai oleh email yang **sudah dibuatkan akun** oleh admin; email lain ditolak.
 
 ## 7. AI di server
 
@@ -204,28 +205,28 @@ Data keuangan pengguna tidak boleh hilang. Minimal:
 - `sudo apt install unattended-upgrades` untuk pembaruan keamanan otomatis.
 - Pastikan folder `storage/` dan `bootstrap/cache/` milik `www-data`, dan `.env` tidak bisa diakses dari browser (`https://kasku.id/.env` harus 404).
 
-## 12. Legal (wajib ditinjau manusia)
+## 12. Legal (draf, tinjau sebelum dipakai luas)
 
-Halaman **Kebijakan Privasi** dan **Syarat & Ketentuan** di aplikasi masih **draf**.
+Halaman **Kebijakan Privasi** dan **Syarat Layanan** di aplikasi masih **draf**.
 
 1. Isi semua bagian bertanda `[ … ]` di `resources/views/legal/*.blade.php`: nama badan usaha/pemilik, alamat, email dukungan, tanggal berlaku.
 2. Pastikan sesuai **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)**: tujuan pemrosesan, dasar hukum (persetujuan), hak pengguna
-   (akses, koreksi, hapus akun & data), masa simpan, pihak ketiga (Midtrans, penyedia email, penyedia AI, Google), dan kontak untuk permintaan data.
-3. Tinjau halaman **Kebijakan Refund** (`/kebijakan-refund`) untuk lisensi lifetime.
-4. Minta **ahli hukum** meninjau sebelum aplikasi dibuka untuk umum/berbayar. Jika berbentuk usaha, pertimbangkan pendaftaran PSE di Kominfo/Komdigi.
+   (akses, koreksi, hapus akun & data), masa simpan, pihak ketiga (penyedia email, penyedia AI, Google), dan kontak untuk permintaan data.
+3. Karena hanya dipakai pribadi dan oleh orang yang kamu beri akun, tinjauan hukum formal tidak mendesak; tetap minta
+   persetujuan orang yang kamu buatkan akun, dan jangan sebarkan datanya.
 
 ## 13. Uji akhir sebelum diumumkan
 
 - [ ] `https://kasku.id` terbuka dengan gembok HTTPS; `/.env` → 404; halaman error tidak menampilkan detail (APP_DEBUG=false)
-- [ ] Daftar akun baru → email verifikasi sampai → trial aktif
-- [ ] Lupa kata sandi → email reset sampai
+- [ ] Akun admin dibuat dengan `kasku:user`, bisa login; `/register` mengarah ke halaman login
+- [ ] Buat akun teman dari **Kelola akun** → teman bisa login dan tidak melihat datamu
+- [ ] Lupa kata sandi → email reset sampai (jika SMTP diisi)
 - [ ] Login Google berhasil (jika diaktifkan)
 - [ ] Catat transaksi, anggaran, dompet & transfer, target tabungan, transaksi rutin (cek tercatat otomatis keesokan harinya)
 - [ ] Asisten AI menjawab; "catat makan 25rb" menghasilkan draf; scan struk terbaca
 - [ ] Laporan CSV dan PDF terunduh
 - [ ] Pengingat: notifikasi uji sampai di HP
 - [ ] Pasang PWA di HP, mode offline menyimpan antrean lalu tersinkron saat online
-- [ ] Bayar lisensi nominal nyata → status lifetime aktif setelah webhook; webhook dikirim ulang tidak dobel
 - [ ] Backup pertama terbentuk dan berhasil di-restore
 - [ ] Hapus/ubah kata sandi akun demo bila seeder demo pernah dijalankan
 
@@ -236,7 +237,7 @@ Halaman **Kebijakan Privasi** dan **Syarat & Ketentuan** di aplikasi masih **dra
 | `APP_URL`, `SESSION_SECURE_COOKIE=true`, `APP_DEBUG=false` | domain kamu |
 | `DB_*` | user MySQL yang kamu buat di server |
 | `MAIL_*` | Brevo / Mailgun / SES (langkah 3) |
-| `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION` | dashboard Midtrans Production (langkah 5) |
+| `REGISTRATION_OPEN=false` | biarkan false; akun dibuat admin (langkah 5) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud Console (langkah 6) |
 | `AI_DRIVER`, `ANTHROPIC_API_KEY` | console.anthropic.com (langkah 7) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | `php artisan kasku:vapid` (langkah 8) |

@@ -147,11 +147,11 @@ test('transaksi workspace lain menghasilkan 404 untuk edit, update, dan hapus', 
     expect(Transaction::withoutGlobalScopes()->find($tx->id))->not->toBeNull();
 });
 
-test('tamu dan trial habis tidak bisa mengakses CRUD', function () {
+test('tamu dan akun nonaktif tidak bisa mengakses CRUD', function () {
     $this->get('/transactions')->assertRedirect(route('login'));
     $this->post('/transactions', [])->assertRedirect(route('login'));
 
-    $expired = User::factory()->trialExpired()->create();
-    $this->actingAs($expired)->get('/transactions')->assertRedirect(route('upgrade'));
-    $this->post('/transactions', [])->assertRedirect(route('upgrade'));
+    $disabled = User::factory()->disabled()->create();
+    $this->actingAs($disabled)->get('/transactions')->assertRedirect(route('login'));
+    $this->assertGuest();
 });

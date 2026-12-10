@@ -16,7 +16,6 @@ erDiagram
     CATEGORIES |o--o{ TRANSACTIONS : "mengelompokkan"
     CATEGORIES ||--o{ BUDGETS : "dibatasi"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : "token API (Sanctum)"
-    USERS ||--o{ ORDERS : "membeli lisensi"
     USERS ||--o{ AI_USAGE : "memakai kuota AI"
     WORKSPACES ||--o{ CATEGORY_CORRECTIONS : "belajar dari koreksi"
     CATEGORIES ||--o{ CATEGORY_CORRECTIONS : "target koreksi"
@@ -41,8 +40,8 @@ erDiagram
         string password "nullable (akun Google)"
         string google_id UK "nullable"
         bigint current_workspace_id
-        timestamp trial_ends_at "nullable"
-        timestamp lifetime_at "nullable"
+        boolean is_admin "kelola akun"
+        timestamp disabled_at "nullable (dinonaktifkan admin)"
         timestamps created_updated
     }
     WORKSPACES {
@@ -87,17 +86,6 @@ erDiagram
         bigint category_id FK
         date month "tanggal 1"
         bigint amount
-    }
-    ORDERS {
-        bigint id PK
-        bigint user_id FK
-        string order_code UK
-        bigint amount
-        string status "pending | paid | failed | expired"
-        string midtrans_ref "nullable"
-        string payment_type "nullable"
-        timestamp paid_at "nullable"
-        json raw_payload "nullable"
     }
     AI_USAGE {
         bigint id PK
@@ -160,7 +148,8 @@ erDiagram
   ditambah policy per model. Data workspace lain selalu menghasilkan 404.
 - `categories.type` harus sama dengan `transactions.type` (divalidasi di FormRequest).
 - Menghapus kategori tidak menghapus transaksi (`category_id` menjadi NULL).
-- `orders` milik user (lisensi per akun), bukan data workspace; tidak memakai `workspace_id`.
+- Tidak ada pembayaran/lisensi: akun dibuat admin (`users.is_admin`), dan admin bisa menonaktifkan akun
+  (`users.disabled_at`) tanpa menghapus datanya. Admin tidak punya akses ke data workspace pengguna lain.
 - Tabel AI (Tahap 4): `ai_usage` (log + kuota harian per user), `category_corrections`
   (koreksi kategori per workspace), `receipt_scans`, `ai_messages`, `ai_insights`. Semuanya
   memakai `workspace_id` + global scope yang sama. Detail: [AI.md](AI.md).

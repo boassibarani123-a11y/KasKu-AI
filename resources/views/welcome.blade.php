@@ -1,8 +1,5 @@
 @php
-    $price = rupiah(config('billing.price'));
-    $trialDays = config('billing.trial_days');
-    $quota = config('ai.daily_quota');
-    $ctaUrl = auth()->check() ? route('dashboard') : route('register');
+    $ctaUrl = auth()->check() ? route('dashboard') : route('login');
     $features = [
         ['icon' => 'auto_awesome', 'ai' => true, 'title' => 'Kategori otomatis', 'text' => 'Ketik "Warteg" atau "Gojek", kategori langsung ditebak. Makin sering kamu koreksi, makin pintar tebakannya.'],
         ['icon' => 'receipt_long', 'ai' => false, 'title' => 'Scan struk', 'text' => 'Foto struk Indomaret atau kafe. Nama toko, total, dan tanggal terbaca, lalu kamu periksa sebelum disimpan.'],
@@ -13,9 +10,9 @@
     ];
     $faqs = [
         ['q' => 'Apakah harus menghubungkan rekening bank?', 'a' => 'Tidak. Kamu mencatat manual atau memfoto struk. KasKu AI tidak pernah meminta password, PIN, atau kredensial bank/e-wallet.'],
-        ['q' => 'Apakah dataku aman setelah masa trial habis?', 'a' => 'Ya. Catatanmu tetap tersimpan dan bisa diakses lagi begitu kamu membeli akses seumur hidup.'],
-        ['q' => 'Apa arti "seumur hidup"?', 'a' => 'Sekali bayar untuk akses selama layanan KasKu AI beroperasi, tanpa tagihan bulanan. Detailnya ada di Syarat Layanan.'],
-        ['q' => 'Metode pembayaran apa saja?', 'a' => 'Pembayaran diproses Midtrans: QRIS, e-wallet, virtual account, dan metode lain yang tersedia di halaman pembayaran.'],
+        ['q' => 'Bagaimana cara mendapatkan akun?', 'a' => 'KasKu AI dipakai secara pribadi dan tidak membuka pendaftaran umum. Akun dibuatkan oleh admin; kamu cukup login dengan email dan kata sandi yang diberikan.'],
+        ['q' => 'Apakah ada biaya?', 'a' => 'Tidak. Tidak ada langganan, trial, atau pembayaran apa pun di dalam aplikasi.'],
+        ['q' => 'Apakah orang lain bisa melihat catatanku?', 'a' => 'Tidak. Setiap akun punya data sendiri yang terpisah. Admin hanya mengelola akun, tidak bisa membuka transaksi pengguna lain.'],
         ['q' => 'Apakah AI membaca semua catatanku?', 'a' => 'Tidak. Untuk insight dan chat, AI hanya menerima ringkasan angka per kategori, tanpa catatan, nama dompet, atau identitasmu.'],
         ['q' => 'Bisa dipakai di HP tanpa install dari Play Store?', 'a' => 'Bisa. KasKu AI adalah Progressive Web App yang bisa dipasang langsung dari browser ke layar utama.'],
     ];
@@ -34,12 +31,12 @@
                     Catat pengeluaran harian dari warteg sampai uang kos dalam hitungan detik. Scan struk, kategori rapi otomatis, dan tanya AI kapan saja.
                 </p>
                 <div class="flex flex-wrap items-center gap-md pt-xs">
-                    <a href="{{ $ctaUrl }}" class="btn-primary px-xl text-label-lg">{{ auth()->check() ? 'Buka aplikasi' : "Coba gratis {$trialDays} hari" }}</a>
+                    <a href="{{ $ctaUrl }}" class="btn-primary px-xl text-label-lg">{{ auth()->check() ? 'Buka aplikasi' : 'Masuk' }}</a>
                     <a href="#demo-interaktif" class="btn-secondary px-xl text-label-lg">
                         <x-icon name="play_circle" class="text-[18px] text-primary" />Coba demo
                     </a>
                 </div>
-                <p class="text-label-sm text-muted">Trial {{ $trialDays }} hari setelah email terverifikasi, tanpa kartu kredit.</p>
+                <p class="text-label-sm text-muted">Untuk pemakaian pribadi. Akun dibuatkan oleh admin.</p>
             </div>
 
             <div id="demo-interaktif" class="lg:col-span-6 flex flex-col gap-sm scroll-mt-24" x-data="kaskuDemo">
@@ -192,11 +189,11 @@
     <section id="cara-kerja" class="max-w-5xl mx-auto px-lg py-section border-t border-border scroll-mt-20">
         <div class="max-w-xl mb-2xl">
             <h2 class="text-headline-lg-mobile lg:text-headline-lg text-on-background mb-sm">Cara kerja dalam 3 langkah</h2>
-            <p class="text-body-md text-muted">Mulai dalam kurang dari 2 menit, tanpa menghubungkan rekening bank.</p>
+            <p class="text-body-md text-muted">Langsung pakai, tanpa menghubungkan rekening bank.</p>
         </div>
         <ol class="grid grid-cols-1 md:grid-cols-3 gap-lg">
             @foreach ([
-                ['Daftar & verifikasi email', "Buat akun dengan email atau Google. Trial {$trialDays} hari dimulai setelah email terverifikasi, kategori default langsung siap."],
+                ['Masuk dengan akunmu', 'Login dengan email & kata sandi dari admin (atau Google bila emailnya sama). Kategori default langsung siap.'],
                 ['Catat atau scan struk', 'Input cepat lewat tombol +, foto struk belanja, bahkan saat offline.'],
                 ['Pantau dan tanya AI', 'Lihat grafik pengeluaran, atur anggaran, dan tanyakan pola boros ke Asisten AI.'],
             ] as $i => [$title, $text])
@@ -209,31 +206,6 @@
         </ol>
     </section>
 
-    {{-- Harga --}}
-    <section id="harga" class="max-w-5xl mx-auto px-lg py-section border-t border-border scroll-mt-20">
-        <div class="max-w-md mx-auto card p-2xl flex flex-col gap-lg">
-            <div class="flex flex-col gap-xs">
-                <span class="inline-flex self-start px-md py-xs rounded-full bg-primary-soft text-on-primary-soft text-label-sm">Sekali bayar</span>
-                <h2 class="text-headline-md text-on-background mt-xs">Bayar sekali, pakai seterusnya</h2>
-                <p class="text-body-md text-muted">Tidak ada tagihan bulanan yang diam-diam memotong saldomu.</p>
-            </div>
-            <p class="text-display-lg-mobile text-primary amount">{{ $price }}</p>
-            <ul class="flex flex-col gap-sm">
-                @foreach (['Catat transaksi & anggaran tanpa batas', 'Scan struk & kategori otomatis', "Asisten AI hingga {$quota} aksi per hari", 'Pasang sebagai aplikasi di HP (PWA)'] as $item)
-                    <li class="flex items-center gap-sm text-body-md text-on-surface">
-                        <x-icon name="check_circle" class="text-[20px] text-income" /><span>{{ $item }}</span>
-                    </li>
-                @endforeach
-            </ul>
-            <div class="flex flex-col gap-sm">
-                <a href="{{ $ctaUrl }}" class="btn-primary w-full text-label-lg">{{ auth()->check() ? 'Buka aplikasi' : "Coba gratis {$trialDays} hari" }}</a>
-                <p class="text-label-sm text-muted text-center">
-                    "Seumur hidup" berarti selama layanan beroperasi. Lihat <a href="{{ route('legal.terms') }}" class="text-primary hover:underline">Syarat Layanan</a>
-                    dan <a href="{{ route('legal.refund') }}" class="text-primary hover:underline">Kebijakan Refund</a>.
-                </p>
-            </div>
-        </div>
-    </section>
 
     {{-- FAQ --}}
     <section id="faq" class="max-w-5xl mx-auto px-lg py-section border-t border-border scroll-mt-20">

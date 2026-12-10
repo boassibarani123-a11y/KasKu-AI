@@ -262,7 +262,7 @@ test('kuota direset keesokan hari', function () {
     useOllama();
     config(['ai.daily_quota' => 1]);
     Http::fake(['ollama.test/*' => Http::response(ollamaReply('{"answer":"Oke"}'))]);
-    $user = User::factory()->lifetime()->create();
+    $user = User::factory()->create();
     $this->actingAs($user);
 
     $this->postJson('/assistant', ['question' => 'Hari ini'])->assertStatus(202);

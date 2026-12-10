@@ -25,27 +25,22 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'trial_ends_at' => now()->addDays(3),
-            'lifetime_at' => null,
         ];
     }
 
     public function unverified(): static
     {
-        return $this->state(fn () => [
-            'email_verified_at' => null,
-            'trial_ends_at' => null,
-        ]);
+        return $this->state(fn () => ['email_verified_at' => null]);
     }
 
-    public function trialExpired(): static
+    public function admin(): static
     {
-        return $this->state(fn () => ['trial_ends_at' => now()->subMinute()]);
+        return $this->state(fn () => ['is_admin' => true]);
     }
 
-    public function lifetime(): static
+    public function disabled(): static
     {
-        return $this->state(fn () => ['lifetime_at' => now()]);
+        return $this->state(fn () => ['disabled_at' => now()]);
     }
 
     public function google(): static

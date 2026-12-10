@@ -1,14 +1,15 @@
 # KasKu AI
 
 Aplikasi pencatat keuangan pribadi berbasis AI untuk anak kuliah dan pekerja muda di Indonesia.
-Multi-tenant (workspace), bisa dipasang sebagai PWA, trial 3 hari, lalu akses seumur hidup sekali bayar
-(harga diatur di `config/billing.php`, default Rp 29.000) lewat Midtrans.
+Untuk **pemakaian pribadi**: tanpa pembayaran, langganan, atau trial. Pendaftaran umum ditutup; admin membuatkan
+akun untuk orang lain, dan setiap akun punya data sendiri yang terpisah (multi-tenant per workspace). Bisa dipasang sebagai PWA.
 
 > Proyek ini juga tugas akhir mata kuliah Laravel. Checklist ketentuan kuliah: [docs/CHECKLIST-KULIAH.md](docs/CHECKLIST-KULIAH.md).
 
 ## Fitur
 
-- **Auth**: daftar/login email (Breeze) + Google (Socialite), verifikasi email, trial 3 hari sekali per akun.
+- **Akun**: login email (Breeze) + Google (Socialite) untuk akun yang sudah ada. Pendaftaran umum ditutup
+  (`REGISTRATION_OPEN=false`); admin membuat, mereset kata sandi, menonaktifkan, atau menghapus akun di **Lainnya → Kelola akun**.
 - **Transaksi**: CRUD pemasukan/pengeluaran, pencarian, filter tipe/kategori/tanggal, pagination.
 - **Kategori & anggaran** bulanan per kategori dengan progres dan peringatan.
 - **AI** (Ollama/Claude, lewat queue, kuota harian): kategori otomatis bertingkat, scan struk (OCR), insight beranda, asisten chat. Aplikasi tetap jalan penuh tanpa AI. → [docs/AI.md](docs/AI.md)
@@ -20,7 +21,6 @@ Multi-tenant (workspace), bisa dipasang sebagai PWA, trial 3 hari, lalu akses se
 - **Pengingat harian** lewat notifikasi push (Web Push/VAPID, tanpa data keuangan di notifikasi) + **mode gelap**.
 - **Asisten menyusun draf transaksi**: "catat makan 25rb" → formulir terisi; tersimpan hanya setelah user menekan Simpan.
 - **API JSON** (Sanctum): `/api/transactions` CRUD + register/login/logout. → [docs/ENDPOINTS.md](docs/ENDPOINTS.md)
-- **Pembayaran** lifetime Midtrans Snap: webhook dengan verifikasi signature, cocokkan nominal, idempotent. → [docs/MIDTRANS.md](docs/MIDTRANS.md)
 - **PWA**: installable, cache aset, halaman offline, antrean input offline lalu sinkron. → [docs/PWA.md](docs/PWA.md)
 - **Landing page** dengan demo interaktif 100% di browser + halaman legal (DRAF, perlu ditinjau).
 
@@ -29,7 +29,7 @@ ERD: [docs/ERD.md](docs/ERD.md) · Deploy: [docs/DEPLOY.md](docs/DEPLOY.md) · *
 ## Stack
 
 Laravel 12 · PHP 8.2+ · Breeze (Blade) · Tailwind CSS 3 · Alpine.js · MySQL/PostgreSQL (SQLite untuk test) ·
-Queue driver database · Sanctum · Socialite · vite-plugin-pwa · Midtrans Snap · Pest.
+Queue driver database · Sanctum · Socialite · vite-plugin-pwa · Pest.
 
 ## Instalasi lokal
 
@@ -56,9 +56,17 @@ Buka http://localhost:8000.
 
 | Email | Kondisi |
 |---|---|
-| `demo@kasku.test` | Lifetime, 60 transaksi contoh |
-| `trial@kasku.test` | Trial aktif |
-| `expired@kasku.test` | Trial habis (diarahkan ke Upgrade) |
+| `demo@kasku.test` | **Admin** (bisa membuat akun), 60 transaksi contoh |
+| `teman@kasku.test` | Pengguna biasa, 10 transaksi contoh |
+
+### Membuat akun admin (tanpa seeder / di server)
+
+```bash
+php artisan kasku:user emailkamu@gmail.com --name="Nama Kamu" --admin
+```
+
+Kata sandi diketik tersembunyi. Perintah yang sama tanpa `--admin` membuat akun biasa, dan untuk email yang sudah
+ada akan mengganti kata sandinya. Akun lain bisa dibuat dari halaman **Lainnya → Kelola akun**.
 
 ### Menjalankan queue dan scheduler
 
@@ -85,15 +93,6 @@ Semua konfigurasi sensitif ada di `.env` (lihat `.env.example`).
 2. *Authorized redirect URI*: `http://localhost:8000/auth/google/callback` (produksi: `https://domainmu/auth/google/callback`).
 3. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` di `.env`.
 
-### Midtrans (sandbox)
-
-1. Daftar di https://dashboard.sandbox.midtrans.com → *Settings* → *Access Keys*.
-2. Isi `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=false`.
-3. *Settings* → *Payment* → *Notification URL*: `https://domainmu/payments/midtrans/notification`
-   (lokal: pakai tunnel seperti ngrok/Cloudflare Tunnel). Detail & cara uji: [docs/MIDTRANS.md](docs/MIDTRANS.md).
-
-Status lunas **hanya** diubah oleh webhook bersignature valid atau cek status server-ke-server, tidak pernah dari redirect browser.
-
 ### AI (Ollama)
 
 ```bash
@@ -119,7 +118,7 @@ tidak bisa ditaruh di folder bawaan (butuh admin), simpan di folder lain (mis. `
 
 | Variabel | Fungsi |
 |---|---|
-| `BILLING_PRICE`, `BILLING_TRIAL_DAYS` | Harga lifetime & lama trial |
+| `REGISTRATION_OPEN` | `false` (default): pendaftaran umum ditutup, akun dibuat admin |
 | `SUPPORT_EMAIL` | Kontak di halaman legal |
 | `PWA_ENABLED` | Registrasi service worker |
 | `MAIL_*` | Email verifikasi & reset password (lokal `MAIL_MAILER=log` → `storage/logs/laravel.log`) |
@@ -131,8 +130,7 @@ php artisan test
 ```
 
 Test memakai SQLite in-memory, queue `sync`, AI & OCR dimatikan, dan `Http::fake()` (tanpa panggilan jaringan).
-Cakupan: auth & trial/lifetime, CRUD & API transaksi, isolasi antar-workspace, webhook Midtrans (signature
-valid/invalid, nominal, idempotensi), AI (skema JSON, retry, fallback, kuota, prompt injection), scan struk,
+Cakupan: auth, pendaftaran tertutup & kelola akun admin, CRUD & API transaksi, isolasi antar-workspace, AI (skema JSON, retry, fallback, kuota, prompt injection), scan struk,
 impor CSV, laporan & export, PWA/sinkron offline, landing & legal.
 
 ## Contoh file impor
@@ -144,15 +142,14 @@ impor CSV, laporan & export, PWA/sinkron offline, landing & legal.
 ```
 app/Actions/SaveTransaction.php        simpan transaksi (web, API, scan) + kategorisasi
 app/Models/Concerns/BelongsToWorkspace global scope multi-tenant
-app/Http/Middleware/EnsureHasAccess    akses trial/lifetime
+app/Http/Middleware/                   akun aktif, admin, pendaftaran tertutup
+app/Http/Controllers/UserAdminController.php  kelola akun (khusus admin)
 app/Services/Ai/                       AiProvider + driver, kuota, kategorisasi, OCR
 app/Services/Import/                   TransactionSource, parser CSV, deteksi duplikat
-app/Services/Payments/                 Midtrans gateway + PaymentService (webhook)
 resources/js/{demo,offline,sw}.js      demo landing, antrean offline, service worker
 routes/console.php                     perintah terjadwal
 ```
 
 ## Lisensi
 
-Hak cipta pemilik proyek. Halaman Kebijakan Privasi, Syarat Layanan, dan Kebijakan Refund masih **draf** dan
-wajib ditinjau manusia/ahli hukum sebelum produksi.
+Hak cipta pemilik proyek. Halaman Kebijakan Privasi dan Syarat Layanan masih **draf**; tinjau sebelum dipakai luas.

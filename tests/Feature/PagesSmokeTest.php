@@ -12,7 +12,7 @@ test('semua halaman utama tampil tanpa error', function () {
 
     $this->actingAs($user);
     foreach (['/dashboard', '/transactions', '/transactions?q=kopi&type=expense', '/transactions/create',
-        "/transactions/{$tx->id}/edit", '/budgets', '/categories', '/more', '/assistant', '/profile', '/upgrade'] as $url) {
+        "/transactions/{$tx->id}/edit", '/budgets', '/categories', '/more', '/assistant', '/profile', '/settings', '/wallets', '/goals', '/recurring', '/reports'] as $url) {
         $this->get($url)->assertOk();
     }
 });

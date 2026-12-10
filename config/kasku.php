@@ -26,6 +26,10 @@ return [
     // Kontak dukungan untuk halaman legal (kosongkan = tampil placeholder).
     'support_email' => env('SUPPORT_EMAIL'),
 
+    // Pendaftaran publik. Default ditutup: aplikasi untuk pemakaian pribadi, akun dibuat oleh admin
+    // (halaman Lainnya -> Kelola akun, atau `php artisan kasku:user`).
+    'registration_open' => (bool) env('REGISTRATION_OPEN', false),
+
     // Registrasi service worker PWA (matikan saat debugging aset).
     'pwa' => (bool) env('PWA_ENABLED', true),
 

@@ -46,17 +46,32 @@ class GoogleController extends Controller
 
         $user = $this->findOrCreateUser($googleUser);
 
+        if ($user === null) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Email Google ini belum punya akun KasKu. Minta admin membuatkan akun dulu.']);
+        }
+
+        if ($user->isDisabled()) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Akun ini dinonaktifkan. Hubungi admin.']);
+        }
+
         Auth::login($user, remember: true);
         request()->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
-    private function findOrCreateUser(SocialiteUser $googleUser): User
+    /** Null bila email belum terdaftar dan pendaftaran publik ditutup. */
+    private function findOrCreateUser(SocialiteUser $googleUser): ?User
     {
         return DB::transaction(function () use ($googleUser) {
             $user = User::where('google_id', $googleUser->getId())->first()
                 ?? User::where('email', Str::lower($googleUser->getEmail()))->first();
+
+            if ($user === null && ! config('kasku.registration_open')) {
+                return null;
+            }
 
             if ($user === null) {
                 $user = User::create([
@@ -84,7 +99,7 @@ class GoogleController extends Controller
             $user->forceFill($attributes)->save();
 
             if ($wasUnverified) {
-                event(new Verified($user)); // memulai trial (sekali per akun)
+                event(new Verified($user));
             }
 
             return $user;

@@ -26,7 +26,7 @@ class AuthController extends Controller
         event(new Registered($user)); // kirim email verifikasi
 
         return response()->json([
-            'message' => 'Pendaftaran berhasil. Verifikasi email dulu; trial dimulai setelah email terverifikasi.',
+            'message' => 'Pendaftaran berhasil. Verifikasi email dulu sebelum memakai fitur utama.',
             'token' => $user->createToken($request->validated('device_name') ?? 'api')->plainTextToken,
             'token_type' => 'Bearer',
             'user' => new UserResource($user->fresh()),
@@ -40,6 +40,10 @@ class AuthController extends Controller
         // Akun Google tanpa password tidak bisa login lewat API dengan password.
         if (! $user || $user->password === null || ! Hash::check($request->validated('password'), $user->password)) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
+        }
+
+        if ($user->isDisabled()) {
+            throw ValidationException::withMessages(['email' => 'Akun ini dinonaktifkan. Hubungi admin.']);
         }
 
         return response()->json([

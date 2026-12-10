@@ -11,9 +11,9 @@
                     <p class="text-body-md text-muted truncate">{{ $user->email }}</p>
                 </div>
             </div>
-            <a href="{{ route('upgrade') }}" class="min-h-[44px] px-md rounded-md bg-primary-soft text-on-primary-soft text-label-sm font-semibold inline-flex items-center shrink-0">
-                @if ($user->hasLifetime()) Seumur hidup @elseif ($user->onTrial()) Trial · {{ max(1, (int) ceil(now()->diffInHours($user->trial_ends_at) / 24)) }} hari @else Trial berakhir @endif
-            </a>
+            @if ($user->isAdmin())
+                <span class="badge bg-primary-soft text-on-primary-soft shrink-0">Admin</span>
+            @endif
         </section>
 
         <x-menu-list>
@@ -38,7 +38,9 @@
         <x-menu-list title="Akun">
             <x-menu-item :href="route('profile.edit')" icon="person" label="Profil & keamanan" />
             <x-menu-item :href="route('settings.index')" icon="settings" label="Pengaturan" sub="Pengingat harian & mode gelap" />
-            <x-menu-item :href="route('upgrade')" icon="workspace_premium" label="Lisensi seumur hidup" />
+            @if ($user->isAdmin())
+                <x-menu-item :href="route('admin.users.index')" icon="manage_accounts" label="Kelola akun" sub="Buatkan akun untuk orang lain, reset kata sandi" />
+            @endif
         </x-menu-list>
 
         <form method="POST" action="{{ route('logout') }}">

@@ -21,7 +21,33 @@ function fakeGoogleUser(array $overrides = []): void
     Socialite::shouldReceive('driver->user')->andReturn($user);
 }
 
-test('login Google membuat akun baru yang sudah terverifikasi dan memulai trial', function () {
+test('pendaftaran ditutup: email Google yang belum punya akun ditolak', function () {
+    fakeGoogleUser();
+
+    $this->get('/auth/google/callback')->assertRedirect(route('login'))->assertSessionHasErrors('email');
+    $this->assertGuest();
+    expect(User::where('email', 'sari@gmail.com')->exists())->toBeFalse();
+});
+
+test('akun yang sudah dibuat admin bisa login dengan Google bila emailnya sama', function () {
+    $user = User::factory()->create(['email' => 'sari@gmail.com']);
+    fakeGoogleUser();
+
+    $this->get('/auth/google/callback')->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->google_id)->toBe('1234567890');
+});
+
+test('akun nonaktif tidak bisa login dengan Google', function () {
+    User::factory()->disabled()->create(['email' => 'sari@gmail.com']);
+    fakeGoogleUser();
+
+    $this->get('/auth/google/callback')->assertRedirect(route('login'));
+    $this->assertGuest();
+});
+
+test('bila pendaftaran dibuka, login Google membuat akun baru yang sudah terverifikasi', function () {
+    config(['kasku.registration_open' => true]);
     fakeGoogleUser();
 
     $this->get('/auth/google/callback')->assertRedirect(route('dashboard', absolute: false));
@@ -30,19 +56,18 @@ test('login Google membuat akun baru yang sudah terverifikasi dan memulai trial'
     $this->assertAuthenticatedAs($user);
     expect($user->google_id)->toBe('1234567890')
         ->and($user->hasVerifiedEmail())->toBeTrue()
-        ->and($user->onTrial())->toBeTrue()
         ->and($user->current_workspace_id)->not->toBeNull()
         ->and($user->password)->toBeNull();
 });
 
-test('login Google untuk akun yang sudah ada tidak mengulang trial', function () {
-    $existing = User::factory()->trialExpired()->google()->create(['email' => 'sari@gmail.com']);
+test('login Google untuk akun Google yang sudah ada memakai akun yang sama', function () {
+    $existing = User::factory()->google()->create(['email' => 'sari@gmail.com']);
     fakeGoogleUser(['id' => $existing->google_id]);
 
     $this->get('/auth/google/callback');
 
     $this->assertAuthenticatedAs($existing);
-    expect($existing->fresh()->hasAccess())->toBeFalse();
+    expect(User::count())->toBe(1);
 });
 
 test('akun manual belum terverifikasi diambil alih pemilik email Google dan password lama direset', function () {
@@ -55,7 +80,6 @@ test('akun manual belum terverifikasi diambil alih pemilik email Google dan pass
     $manual->refresh();
     $this->assertAuthenticatedAs($manual);
     expect($manual->hasVerifiedEmail())->toBeTrue()
-        ->and($manual->onTrial())->toBeTrue()
         ->and($manual->password)->not->toBe($oldHash);
 });
 

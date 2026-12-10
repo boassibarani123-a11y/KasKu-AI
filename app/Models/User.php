@@ -19,8 +19,8 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * Kolom akses (trial_ends_at, lifetime_at, google_id, current_workspace_id)
-     * sengaja TIDAK mass assignable; diubah lewat method khusus / forceFill.
+     * Kolom peran & status (is_admin, disabled_at, google_id, current_workspace_id)
+     * sengaja TIDAK mass assignable; diubah lewat forceFill oleh admin/perintah artisan.
      *
      * @var list<string>
      */
@@ -43,8 +43,8 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
-            'trial_ends_at' => 'datetime',
-            'lifetime_at' => 'datetime',
+            'is_admin' => 'boolean',
+            'disabled_at' => 'datetime',
             'password' => 'hashed',
             'reminder_enabled' => 'boolean',
             'reminder_last_sent_on' => 'date',
@@ -86,34 +86,14 @@ class User extends Authenticatable implements MustVerifyEmail
             && $this->workspaces()->whereKey($workspaceId)->exists();
     }
 
-    /**
-     * Mulai trial sekali saja per akun (dipanggil saat email pertama kali terverifikasi).
-     */
-    public function startTrial(): void
+    public function isAdmin(): bool
     {
-        if ($this->trial_ends_at !== null || $this->lifetime_at !== null) {
-            return;
-        }
-
-        $this->forceFill([
-            'trial_ends_at' => now()->addDays(config('billing.trial_days')),
-        ])->save();
+        return (bool) $this->is_admin;
     }
 
-    public function hasLifetime(): bool
+    /** Akun yang dinonaktifkan admin tidak bisa login; datanya tetap utuh. */
+    public function isDisabled(): bool
     {
-        return $this->lifetime_at !== null;
-    }
-
-    public function onTrial(): bool
-    {
-        return ! $this->hasLifetime()
-            && $this->trial_ends_at !== null
-            && $this->trial_ends_at->isFuture();
-    }
-
-    public function hasAccess(): bool
-    {
-        return $this->hasLifetime() || $this->onTrial();
+        return $this->disabled_at !== null;
     }
 }

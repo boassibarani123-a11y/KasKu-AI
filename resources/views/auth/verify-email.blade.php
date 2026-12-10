@@ -7,7 +7,7 @@
             <h1 class="text-headline-md text-on-surface">Verifikasi email kamu</h1>
             <p class="text-body-md text-muted">
                 Kami sudah mengirim tautan verifikasi ke <strong class="text-on-surface">{{ auth()->user()->email }}</strong>.
-                Klik tautan tersebut untuk mengaktifkan akun dan memulai trial {{ config('billing.trial_days') }} hari.
+                Klik tautan tersebut untuk mengaktifkan akun.
             </p>
         </div>
 
