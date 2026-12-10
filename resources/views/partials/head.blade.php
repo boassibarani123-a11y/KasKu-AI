@@ -21,6 +21,24 @@
         mq.addEventListener && mq.addEventListener('change', function () { apply(pref()); });
     })();
 </script>
+@if (! empty($splash))
+<script>
+    // Animasi pembuka: sekali per sesi saat aplikasi terpasang dibuka (atau ?splash=1 untuk melihatnya di browser).
+    (function () {
+        try {
+            var q = new URLSearchParams(location.search).get('splash');
+            var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (q === '0') return;
+            if (q === '1' || (installed && !sessionStorage.getItem('kasku.splash'))) {
+                sessionStorage.setItem('kasku.splash', '1');
+                document.documentElement.classList.add('kasku-splash');
+            }
+        } catch (e) {}
+    })();
+</script>
+@endif
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="kasku-sw" content="{{ config('kasku.pwa') ? 'on' : 'off' }}">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any">

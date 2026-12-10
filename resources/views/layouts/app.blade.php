@@ -10,11 +10,12 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    @include('partials.head', ['title' => $title ?? null])
+    @include('partials.head', ['title' => $title ?? null, 'splash' => true])
     <meta name="kasku-user" content="{{ auth()->id() }}">
     <meta name="kasku-sync-url" content="{{ route('transactions.sync') }}">
 </head>
 <body class="min-h-screen">
+@include('partials.splash')
 <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 btn-primary z-50">Lewati ke konten</a>
 <div class="min-h-screen flex">
     {{-- Sidebar desktop (240px) --}}

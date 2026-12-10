@@ -170,3 +170,18 @@ test('tombol tengah navigasi bawah membuka scan struk dengan ikon scanner', func
         ->assertSee('href="'.route('scans.create').'" aria-label="Scan struk"', false)
         ->assertSee('document_scanner');
 });
+
+test('animasi pembuka ada di halaman aplikasi & login, tidak di landing', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get('/dashboard')->assertOk()
+        ->assertSee('id="kasku-splash"', false)
+        ->assertSee("classList.add('kasku-splash')", false);
+
+    auth()->logout();
+    $this->get('/login')->assertSee('id="kasku-splash"', false);
+    $this->get('/')->assertDontSee('id="kasku-splash"', false);
+
+    $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
+    expect($manifest['background_color'])->toBe('#6D5BD0');
+});

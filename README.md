@@ -4,6 +4,8 @@ Aplikasi pencatat keuangan pribadi berbasis AI untuk anak kuliah dan pekerja mud
 Untuk **pemakaian pribadi**: tanpa pembayaran, langganan, atau trial. Pendaftaran umum ditutup; admin membuatkan
 akun untuk orang lain, dan setiap akun punya data sendiri yang terpisah (multi-tenant per workspace). Bisa dipasang sebagai PWA.
 
+> Pasang di HP (Android/iOS), APK, dan animasi pembuka: [docs/APLIKASI-HP.md](docs/APLIKASI-HP.md).
+
 > Proyek ini juga tugas akhir mata kuliah Laravel. Checklist ketentuan kuliah: [docs/CHECKLIST-KULIAH.md](docs/CHECKLIST-KULIAH.md).
 
 ## Fitur
