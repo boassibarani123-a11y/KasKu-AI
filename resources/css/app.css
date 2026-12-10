@@ -107,6 +107,7 @@
     .chip-active { @apply bg-primary-soft text-on-primary-soft border-primary/20 hover:bg-primary-soft; }
 
     .badge { @apply inline-flex items-center px-sm py-xs rounded-full font-medium text-label-sm; }
+    .install-step { @apply w-8 h-8 rounded-full bg-primary-soft text-on-primary-soft text-label-md font-bold inline-flex items-center justify-center shrink-0; }
     .amount { font-variant-numeric: tabular-nums; }
 }
 

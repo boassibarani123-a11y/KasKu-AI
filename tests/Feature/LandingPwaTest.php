@@ -196,3 +196,15 @@ test('di belakang proxy tepercaya, header X-Forwarded-Proto https membuat URL ht
 
     TrustProxies::flushState();
 });
+
+test('tombol pasang aplikasi ada di Lainnya & Beranda, dan tawaran instal ditangkap di head', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get('/more')->assertOk()
+        ->assertSee('Pasang aplikasi')->assertSee('$store.install.install()', false)
+        ->assertSee('Tambah ke Layar Utama'); // petunjuk iPhone di lembar instal
+
+    $this->get('/dashboard')->assertOk()
+        ->assertSee('$store.install.offer', false)
+        ->assertSee("addEventListener('beforeinstallprompt'", false);
+});

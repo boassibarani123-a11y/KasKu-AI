@@ -35,6 +35,18 @@
             <x-menu-item href="#" icon="account_balance" label="Hubungkan bank" badge="Segera hadir" disabled />
         </x-menu-list>
 
+        <div x-data x-show="$store.install.available" x-cloak>
+            <button type="button" @click="$store.install.install()"
+                    class="card w-full flex items-center gap-md text-left hover:bg-surface-subtle transition">
+                <img src="/icons/icon-192.png" alt="" width="44" height="44" class="w-11 h-11 rounded-xl shadow-sm shrink-0">
+                <span class="flex-1 min-w-0">
+                    <span class="text-title-md text-on-surface block">Pasang aplikasi</span>
+                    <span class="text-label-sm text-muted">Ikon KasKu di layar utama HP, buka tanpa browser</span>
+                </span>
+                <x-icon name="install_mobile" class="text-[22px] text-primary shrink-0" />
+            </button>
+        </div>
+
         <x-menu-list title="Akun">
             <x-menu-item :href="route('profile.edit')" icon="person" label="Profil & keamanan" />
             <x-menu-item :href="route('settings.index')" icon="settings" label="Pengaturan" sub="Pengingat harian & mode gelap" />

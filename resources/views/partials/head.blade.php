@@ -37,6 +37,14 @@
     })();
 </script>
 @endif
+<script>
+    // Tangkap tawaran instal PWA sedini mungkin (event bisa muncul sebelum Alpine siap); dipakai tombol "Pasang aplikasi".
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__kaskuInstallPrompt = e;
+        window.dispatchEvent(new Event('kasku:installable'));
+    });
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="kasku-sw" content="{{ config('kasku.pwa') ? 'on' : 'off' }}">

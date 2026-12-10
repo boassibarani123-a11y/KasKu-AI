@@ -1,4 +1,14 @@
 <x-app-layout title="Beranda">
+    {{-- Tawaran pasang aplikasi (hilang bila sudah terpasang atau ditutup; muncul lagi setelah 14 hari) --}}
+    <section x-data x-show="$store.install.offer" x-cloak
+             class="card-flat border border-primary/30 bg-primary-soft p-md flex items-center gap-md mb-lg">
+        <img src="/icons/icon-192.png" alt="" width="40" height="40" class="w-10 h-10 rounded-xl shadow-sm shrink-0">
+        <p class="flex-1 min-w-0 text-body-md text-on-primary-soft"><strong>Pasang KasKu di HP</strong> supaya bisa dibuka dari layar utama.</p>
+        <button type="button" class="btn-primary min-h-[40px] shrink-0" @click="$store.install.install()">Pasang</button>
+        <button type="button" class="btn-icon shrink-0" @click="$store.install.dismiss()" aria-label="Tutup tawaran pasang aplikasi">
+            <x-icon name="close" class="text-[20px]" />
+        </button>
+    </section>
     {{-- Saldo + pemasukan/pengeluaran --}}
     <section class="grid grid-cols-1 md:grid-cols-12 gap-lg">
         <article class="md:col-span-6 card flex flex-col justify-between gap-md">

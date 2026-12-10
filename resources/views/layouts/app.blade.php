@@ -89,5 +89,6 @@
     @endforeach
 </nav>
 @stack('scripts')
+@include('partials.install-sheet')
 </body>
 </html>
